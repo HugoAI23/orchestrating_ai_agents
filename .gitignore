@@ -1,0 +1,8 @@
+# Local briefs & generated PDF documents (do not commit)
+*.pdf
+BRIEF_PANQUESITO.pdf
+
+# macOS & editor noise
+.DS_Store
+.vscode/
+.idea/
