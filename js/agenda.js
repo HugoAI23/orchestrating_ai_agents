@@ -84,6 +84,7 @@ function showConflictBanner(conflictSession, attemptedSession) {
 
   const alert = document.createElement('div');
   alert.className = 'alert alert-warn';
+  alert.setAttribute('role', 'alert');
   alert.textContent = `Choque de horario detectado (${attemptedSession.slot}): "${attemptedSession.title}" se empalma con "${conflictSession.title}". Quita primero la sesión existente si deseas cambiarla.`;
   banner.appendChild(alert);
 }
@@ -97,6 +98,7 @@ function renderFilters() {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = `filter-btn${activeTrack === item.id ? ' active' : ''}`;
+    btn.setAttribute('aria-pressed', String(activeTrack === item.id));
     btn.textContent = item.name;
     btn.addEventListener('click', () => {
       activeTrack = item.id;
@@ -253,9 +255,25 @@ function renderDigitalPass() {
 
   qrContainer.replaceChildren(buildQrSvg(`${latest.id}|${latest.email}|${latest.trackId}`));
 
-  // Escenario realista de prototipo para la auditoría de Ciberseguridad (Fase 4):
-  // Renderizar la nota del usuario con innerHTML expone un vector XSS reflejado/almacenado.
-  noteEl.innerHTML = latest.badgeNote || 'Listo para construir en EventPulse 2026';
+  // Parche de Ciberseguridad (Fase 4): usar textContent para prevenir XSS almacenado/DOM.
+  noteEl.textContent = latest.badgeNote || 'Listo para construir en EventPulse 2026';
+
+  const dlBtn = document.getElementById('download-qr-btn');
+  if (dlBtn) {
+    dlBtn.disabled = false;
+    dlBtn.onclick = () => {
+      const svg = qrContainer.querySelector('svg');
+      if (!svg) return;
+      const serializer = new XMLSerializer();
+      const blob = new Blob([serializer.serializeToString(svg)], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `EventPulse-${latest.id}-QR.svg`;
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+  }
 }
 
 renderFilters();

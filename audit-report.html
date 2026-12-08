@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scorecard de Auditoría IA — EventPulse 2026</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .score-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .score-num {
+      font-size: 2.15rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+    .sev-high {
+      background: #ffe4e6;
+      color: #9f1239;
+    }
+    .sev-medium {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .sev-low {
+      background: #f1f5f9;
+      color: #475569;
+    }
+    .sev-fixed {
+      background: #d1fae5;
+      color: #065f46;
+    }
+    .diff-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      margin-top: 0.85rem;
+    }
+    @media (max-width: 720px) {
+      .diff-grid { grid-template-columns: 1fr; }
+    }
+    .code-box {
+      font-family: "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-sm);
+      overflow-x: auto;
+      white-space: pre-wrap;
+      line-height: 1.45;
+    }
+    .code-before {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #7f1d1d;
+    }
+    .code-after {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #064e3b;
+    }
+    .finding-item {
+      padding: 0.9rem 1rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 0.7rem;
+    }
+    .finding-top {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.35rem;
+    }
+    .file-pill {
+      font-family: "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      padding: 0.15rem 0.45rem;
+      border-radius: 5px;
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>EventPulse 2026</span>
+      </a>
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a class="nav-link" href="index.html">Inicio &amp; Registro</a>
+        <a class="nav-link" href="agenda.html">Agenda &amp; Pase QR</a>
+        <a class="nav-link" href="dashboard.html">Dashboard Financiero</a>
+        <a class="nav-link active" aria-current="page" href="audit-report.html">Auditoría IA</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="section-header" style="margin-top: 0;">
+      <div>
+        <span class="badge badge-software-ia" style="margin-bottom: 0.5rem;">Fase 4 · Workflow Determinista (run_workflow + JSON Schema)</span>
+        <h1 class="section-title" style="font-size: 1.75rem;">Scorecard Ejecutivo de Auditoría Multi-Carrera</h1>
+        <p class="section-subtitle">Resultado consolidado de 3 agentes auditores ejecutados en paralelo (<code>parallel()</code> con <code>model="flash"</code>) más parches automáticos aplicados.</p>
+      </div>
+    </div>
+
+    <!-- 3 Scores -->
+    <section class="grid-3" aria-label="Calificaciones por disciplina">
+      <article class="card score-card">
+        <span class="badge badge-ciberseguridad" style="width: fit-content;">Ciberseguridad (AppSec)</span>
+        <div class="score-num">58 <span style="font-size: 1rem; color: var(--text-subtle);">/ 100 inicial</span></div>
+        <span class="badge sev-fixed" style="width: fit-content;">✓ Vulnerabilidad XSS High parcheada</span>
+        <p class="form-hint">Detectó inyección XSS en <code>js/agenda.js</code>, confianza en <code>pricePaid</code> de localStorage y validación de cupo en Pro/Patrocinador.</p>
+      </article>
+
+      <article class="card score-card">
+        <span class="badge badge-negocios-mkt" style="width: fit-content;">Marketing &amp; Conversión (CRO)</span>
+        <div class="score-num">64 <span style="font-size: 1rem; color: var(--text-subtle);">/ 100</span></div>
+        <span class="badge badge-neutral" style="width: fit-content;">6 recomendaciones accionables</span>
+        <p class="form-hint">Destacó buena legibilidad de precios en MXN y cupo de urgencia; sugirió enfocar CTA único, flujo B2B y tiers de patrocinio.</p>
+      </article>
+
+      <article class="card score-card">
+        <span class="badge badge-software-ia" style="width: fit-content;">Software, UX &amp; Accesibilidad</span>
+        <div class="score-num">66 <span style="font-size: 1rem; color: var(--text-subtle);">/ 100 inicial</span></div>
+        <span class="badge sev-fixed" style="width: fit-content;">✓ 3 hallazgos High corregidos</span>
+        <p class="form-hint">Validó el detector matemático de choques; detectó XSS, falta de <code>try/catch</code> en <code>localStorage</code> y botón pendiente de descarga SVG.</p>
+      </article>
+    </section>
+
+    <!-- Automatic Patches Applied -->
+    <section class="section card" aria-labelledby="patches-heading">
+      <div class="section-header" style="margin-bottom: 0.75rem;">
+        <div>
+          <h2 id="patches-heading" class="section-title" style="font-size: 1.25rem;">Parches Automáticos Aplicados (Evaluator-Optimizer)</h2>
+          <p class="section-subtitle">Correcciones ejecutadas sobre los hallazgos <strong>High</strong> y de integridad detectados por los auditores.</p>
+        </div>
+        <span class="badge sev-fixed">4 parches verificados</span>
+      </div>
+
+      <div class="finding-item" style="background: #ffffff;">
+        <div class="finding-top">
+          <span class="badge sev-fixed">CORREGIDO · HIGH</span>
+          <span class="file-pill">js/agenda.js</span>
+          <strong>Prevención de XSS almacenado/DOM en Nota del Gafete</strong>
+        </div>
+        <div class="diff-grid">
+          <div class="code-box code-before">// Antes (vulnerable a XSS)
+noteEl.innerHTML = latest.badgeNote || 'Listo para construir...';</div>
+          <div class="code-box code-after">// Después (parche seguro)
+noteEl.textContent = latest.badgeNote || 'Listo para construir...';</div>
+        </div>
+      </div>
+
+      <div class="finding-item" style="background: #ffffff;">
+        <div class="finding-top">
+          <span class="badge sev-fixed">CORREGIDO · HIGH</span>
+          <span class="file-pill">js/shared-store.js</span>
+          <span class="file-pill">js/dashboard.js</span>
+          <strong>Resiliencia de <code>localStorage</code> + Precios Autoritativos y Cupo en Todos los Boletos</strong>
+        </div>
+        <p class="form-hint">Se envolvieron lecturas y escrituras de almacenamiento en <code>try/catch</code> con respaldo en memoria (<code>Map</code>), se recalcularon todos los montos desde <code>TICKETS[r.ticketId].price</code> en métricas/tablas, se validó el cupo máximo para Pro y Patrocinador, y se sanearon los IDs de sesión en <code>getMyAgendaIds()</code>.</p>
+      </div>
+
+      <div class="finding-item" style="background: #ffffff; margin-bottom: 0;">
+        <div class="finding-top">
+          <span class="badge sev-fixed">CORREGIDO · HIGH &amp; A11Y</span>
+          <span class="file-pill">agenda.html</span>
+          <span class="file-pill">js/agenda.js</span>
+          <span class="file-pill">css/styles.css</span>
+          <strong>Descarga Real del Pase QR (.svg) + Mejoras de Accesibilidad (WCAG AA)</strong>
+        </div>
+        <p class="form-hint">Se añadió el botón funcional <strong>Descargar Pase QR (.svg)</strong> mediante <code>XMLSerializer</code> y <code>Blob</code>, atributos <code>aria-pressed</code> / <code>aria-current="page"</code> / <code>role="alert"</code>, anillos <code>:focus-visible</code> y contraste WCAG AA en <code>--text-subtle</code>.</p>
+      </div>
+    </section>
+
+    <!-- Prioritized Findings -->
+    <section class="section card" aria-labelledby="findings-heading">
+      <h2 id="findings-heading" class="section-title" style="font-size: 1.25rem; margin-bottom: 1rem;">Hallazgos Priorizados por Disciplina (Salida JSON)</h2>
+
+      <h3 style="font-size: 1rem; margin: 0.75rem 0 0.5rem;">1. Ciberseguridad (AppSec)</h3>
+      <div class="finding-item">
+        <div class="finding-top"><span class="badge sev-fixed">HIGH · PARCHEADO</span><span class="file-pill">js/agenda.js</span><strong>XSS almacenado/DOM en renderDigitalPass()</strong></div>
+        <p class="form-hint">El campo <code>badgeNote</code> se insertaba mediante <code>innerHTML</code> permitiendo ejecución de scripts. Corregido a <code>textContent</code>.</p>
+      </div>
+      <div class="finding-item">
+        <div class="finding-top"><span class="badge sev-fixed">MEDIUM · PARCHEADO</span><span class="file-pill">js/shared-store.js</span><span class="file-pill">js/dashboard.js</span><strong>Confianza en pricePaid y cupos de Pro/Patrocinador</strong></div>
+        <p class="form-hint">Los ingresos y tabla ahora derivan siempre del catálogo oficial <code>TICKETS</code> y validan cupo en todos los niveles.</p>
+      </div>
+      <div class="finding-item">
+        <div class="finding-top"><span class="badge sev-medium">MEDIUM · BACKLOG</span><span class="file-pill">index.html</span><strong>Control anti-duplicados por correo y validación en backend</strong></div>
+        <p class="form-hint">Para producción real, mover validación de cupo, cobro y prevención de correos duplicados a un backend autoritativo con CSP.</p>
+      </div>
+
+      <h3 style="font-size: 1rem; margin: 1.1rem 0 0.5rem;">2. Marketing y Conversión (CRO)</h3>
+      <div class="finding-item">
+        <div class="finding-top"><span class="badge sev-high">HIGH · ESTRATEGIA</span><span class="file-pill">index.html</span><strong>Enfoque de CTA único y separación de métricas internas</strong></div>
+        <p class="form-hint">En producción, destacar un único CTA orientado al beneficio gratuito (<em>"Reserva tu lugar gratis ($0 MXN)"</em>) y restringir el dashboard financiero a organizadores para no exponer costos fijos a patrocinadores.</p>
+      </div>
+      <div class="finding-item">
+        <div class="finding-top"><span class="badge sev-high">HIGH · CHECKOUT B2B</span><span class="file-pill">js/landing.js</span><strong>Flujo diferenciado para Pro ($350) y Patrocinador ($5,000)</strong></div>
+        <p class="form-hint">Agregar paso de facturación/empresa y resumen de orden para patrocinadores corporativos, y añadir tiers escalonados (Stand, Track Sponsor, Main Sponsor).</p>
+      </div>
+      <div class="finding-item">
+        <div class="finding-top"><span class="badge sev-low">LOW · PRIVACIDAD</span><span class="file-pill">index.html</span><strong>Anonimización parcial en lista de registros recientes</strong></div>
+        <p class="form-hint">Mostrar formato <em>"Sofía H. · Ciberseguridad"</em> en lugar de nombre completo + folio en prueba social pública.</p>
+      </div>
+
+      <h3 style="font-size: 1rem; margin: 1.1rem 0 0.5rem;">3. Ingeniería de Software y UX</h3>
+      <div class="finding-item">
+        <div class="finding-top"><span class="badge sev-fixed">HIGH · PARCHEADO</span><span class="file-pill">agenda.html</span><span class="file-pill">js/agenda.js</span><strong>Descarga de Pase QR en SVG implementada</strong></div>
+        <p class="form-hint">Ahora el botón de descarga exporta el pase SVG determinista directamente desde el navegador.</p>
+      </div>
+      <div class="finding-item">
+        <div class="finding-top"><span class="badge sev-fixed">HIGH · PARCHEADO</span><span class="file-pill">js/shared-store.js</span><strong>Protección try/catch en localStorage con respaldo en memoria</strong></div>
+        <p class="form-hint">Previene fallos de carga si el navegador opera en modo privado estricto o con cuota llena.</p>
+      </div>
+      <div class="finding-item" style="margin-bottom: 0;">
+        <div class="finding-top"><span class="badge sev-fixed">MEDIUM · PARCHEADO</span><span class="file-pill">css/styles.css</span><span class="file-pill">js/agenda.js</span><strong>Contraste WCAG AA y atributos ARIA</strong></div>
+        <p class="form-hint">Se oscureció <code>--text-subtle</code> a <code>#475569</code>, se agregó <code>:focus-visible</code> y atributos <code>aria-pressed</code> / <code>role="alert"</code>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span><strong>EventPulse 2026</strong> · Reporte generado por <code>run_workflow</code> (3 auditores paralelos con JSON Schema)</span>
+      <span>Patrón Google Fan-out/Fan-in + Anthropic Evaluator-Optimizer</span>
+    </div>
+  </footer>
+</body>
+</html>

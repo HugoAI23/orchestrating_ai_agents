@@ -112,7 +112,7 @@ function renderRegistrantsTable() {
 
     const tdPrice = document.createElement('td');
     tdPrice.style.fontWeight = '700';
-    tdPrice.textContent = formatMXN(r.pricePaid || 0);
+    tdPrice.textContent = formatMXN(TICKETS[r.ticketId]?.price ?? 0);
 
     tr.append(tdId, tdName, tdTrack, tdTicket, tdPrice);
     tbody.appendChild(tr);

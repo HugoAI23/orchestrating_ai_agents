@@ -265,6 +265,25 @@ const INITIAL_REGISTRANTS = [
   },
 ];
 
+const memoryStore = new Map();
+
+function readStorage(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return memoryStore.get(key) ?? null;
+  }
+}
+
+function writeStorage(key, value) {
+  memoryStore.set(key, value);
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Respaldo en memoria activo cuando localStorage no está disponible
+  }
+}
+
 function safeParse(raw, fallback) {
   try {
     return raw ? JSON.parse(raw) : fallback;
@@ -274,12 +293,12 @@ function safeParse(raw, fallback) {
 }
 
 export function getRegistrants() {
-  const stored = safeParse(localStorage.getItem(STORAGE_KEYS.registrants), null);
+  const stored = safeParse(readStorage(STORAGE_KEYS.registrants), null);
   if (!Array.isArray(stored) || stored.length === 0) {
-    localStorage.setItem(STORAGE_KEYS.registrants, JSON.stringify(INITIAL_REGISTRANTS));
+    writeStorage(STORAGE_KEYS.registrants, JSON.stringify(INITIAL_REGISTRANTS));
     return [...INITIAL_REGISTRANTS];
   }
-  return stored;
+  return stored.filter((r) => r && typeof r === 'object' && TRACK_MAP[r.trackId] && TICKETS[r.ticketId]);
 }
 
 export function getStudentRemainingSeats() {
@@ -288,8 +307,8 @@ export function getStudentRemainingSeats() {
 }
 
 export function addRegistrant({ name, email, trackId, ticketId, badgeNote = '' }) {
-  const cleanName = String(name || '').trim();
-  const cleanEmail = String(email || '').trim().toLowerCase();
+  const cleanName = String(name || '').trim().slice(0, 80);
+  const cleanEmail = String(email || '').trim().toLowerCase().slice(0, 254);
 
   if (cleanName.length < 2) {
     throw new Error('Ingresa un nombre válido (al menos 2 caracteres).');
@@ -304,11 +323,13 @@ export function addRegistrant({ name, email, trackId, ticketId, badgeNote = '' }
   if (!ticket) {
     throw new Error('Selecciona un tipo de boleto válido.');
   }
-  if (ticketId === 'estudiante' && getStudentRemainingSeats() <= 0) {
-    throw new Error('El cupo gratuito de boletos Estudiante se ha agotado.');
-  }
 
   const list = getRegistrants();
+  const ticketCount = list.filter((r) => r.ticketId === ticketId).length;
+  if (ticketCount >= ticket.cap) {
+    throw new Error(`El cupo de boletos ${ticket.name} se ha agotado.`);
+  }
+
   const entry = {
     id: `EP-${1001 + list.length}`,
     name: cleanName,
@@ -322,7 +343,7 @@ export function addRegistrant({ name, email, trackId, ticketId, badgeNote = '' }
   };
 
   list.push(entry);
-  localStorage.setItem(STORAGE_KEYS.registrants, JSON.stringify(list));
+  writeStorage(STORAGE_KEYS.registrants, JSON.stringify(list));
   return entry;
 }
 
@@ -332,13 +353,14 @@ export function getLatestRegistrant() {
 }
 
 export function getMyAgendaIds() {
-  const stored = safeParse(localStorage.getItem(STORAGE_KEYS.myAgenda), null);
+  const validIds = new Set(SESSIONS.map((s) => s.id));
+  const stored = safeParse(readStorage(STORAGE_KEYS.myAgenda), null);
   if (!Array.isArray(stored)) {
     const defaults = ['ses-01'];
-    localStorage.setItem(STORAGE_KEYS.myAgenda, JSON.stringify(defaults));
+    writeStorage(STORAGE_KEYS.myAgenda, JSON.stringify(defaults));
     return defaults;
   }
-  return stored;
+  return stored.filter((id) => validIds.has(id));
 }
 
 export function findAgendaConflict(candidateSessionId, currentIds = getMyAgendaIds()) {
@@ -356,10 +378,13 @@ export function findAgendaConflict(candidateSessionId, currentIds = getMyAgendaI
 }
 
 export function toggleAgendaSession(sessionId) {
+  if (!SESSIONS.some((s) => s.id === sessionId)) {
+    return { added: false, conflictWith: null, agendaIds: getMyAgendaIds() };
+  }
   const current = getMyAgendaIds();
   if (current.includes(sessionId)) {
     const next = current.filter((id) => id !== sessionId);
-    localStorage.setItem(STORAGE_KEYS.myAgenda, JSON.stringify(next));
+    writeStorage(STORAGE_KEYS.myAgenda, JSON.stringify(next));
     return { added: false, conflictWith: null, agendaIds: next };
   }
 
@@ -369,7 +394,7 @@ export function toggleAgendaSession(sessionId) {
   }
 
   const next = [...current, sessionId];
-  localStorage.setItem(STORAGE_KEYS.myAgenda, JSON.stringify(next));
+  writeStorage(STORAGE_KEYS.myAgenda, JSON.stringify(next));
   return { added: true, conflictWith: null, agendaIds: next };
 }
 
@@ -382,7 +407,8 @@ export function getEventSummary() {
   for (const r of registrants) {
     if (byTrack[r.trackId] !== undefined) byTrack[r.trackId] += 1;
     if (byTicket[r.ticketId] !== undefined) byTicket[r.ticketId] += 1;
-    totalRevenue += Number(r.pricePaid || 0);
+    // Recalcular siempre desde el catálogo autoritativo TICKETS
+    totalRevenue += TICKETS[r.ticketId]?.price ?? 0;
   }
 
   return {
@@ -403,6 +429,6 @@ export function formatMXN(amount) {
 }
 
 export function resetDemoData() {
-  localStorage.setItem(STORAGE_KEYS.registrants, JSON.stringify(INITIAL_REGISTRANTS));
-  localStorage.setItem(STORAGE_KEYS.myAgenda, JSON.stringify(['ses-01']));
+  writeStorage(STORAGE_KEYS.registrants, JSON.stringify(INITIAL_REGISTRANTS));
+  writeStorage(STORAGE_KEYS.myAgenda, JSON.stringify(['ses-01']));
 }
