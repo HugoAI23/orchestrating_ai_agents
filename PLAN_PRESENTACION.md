@@ -90,14 +90,14 @@ Antes de cada ensayo, demostración a revisores o presentación real:
 **Prompt para copiar y pegar:**
 ```text
 /plan Con base en las decisiones definidas (Congreso + Hackathon híbrido de 1 día con 4 tracks: Software/IA, Videojuegos, Ciberseguridad, Negocios/Marketing; boletos en MXN: Estudiante $0 con cupo de 120, Pro/Externo $350, Patrocinador $5,000; estilo Light Mode Minimalista con badges de color por carrera), diseña la arquitectura de EventPulse y crea únicamente la base compartida:
-1. GEMINI.md con reglas obligatorias para todos los agentes: diseño Light Mode Minimalista responsive, uso estricto del catálogo de precios en shared-store.js y mapa de propiedad exclusiva de archivos.
+1. Revisa y actualiza si hace falta el archivo GEMINI.md ya presente en el repo (que incluye las reglas obligatorias y la sección "Lo que NO DEBE HACER Gemini": archivos protegidos, cero dependencias externas, anti-XSS, precios autoritativos y propiedad exclusiva de archivos).
 2. Estructura del proyecto:
    - index.html y js/landing.js (Landing, countdown, boletos y registro - dueño: @marketing-ui)
    - agenda.html y js/agenda.js (Agenda por carrera, detector de choques de horario y pase digital QR en SVG - dueño: @product-dev)
    - dashboard.html y js/dashboard.js (Aforo real por track y simulador interactivo de punto de equilibrio - dueño: @biz-analytics)
    - css/styles.css (sistema de diseño Light Mode Minimalista con variables CSS, badges por carrera y navbar compartida)
    - js/shared-store.js (contrato único sobre localStorage con catálogo de 8 sesiones con al menos 2 pares en el mismo horario para probar choques, precios fijos de boletos, asistentes iniciales realistas y helpers de lectura/escritura)
-3. Crea ahora mismo solo GEMINI.md, css/styles.css y js/shared-store.js como contrato base antes de lanzar el equipo paralelo.
+3. Crea ahora mismo solo css/styles.css y js/shared-store.js (respetando GEMINI.md) como contrato base antes de lanzar el equipo paralelo.
 ```
 
 ---
