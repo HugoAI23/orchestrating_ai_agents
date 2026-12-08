@@ -3,25 +3,35 @@
 - **Fecha de la sesión:** 10 de diciembre de 2026
 - **Duración:** 45–50 minutos (en línea)
 - **Audiencia:** Público mixto universitario — Ingeniería en Software, Videojuegos, Ciberseguridad e IA + Marketing, Administración y Negocios.
-- **Proyecto de demostración:** **Studio-in-a-Box** — Lanzamiento en vivo de un Mini-Juego Web + Landing Comercial + Dashboard de Negocio + Auditoría Multi-Carrera.
+- **Proyecto de demostración:** **EventPulse** — Portal de un **Congreso + Hackathon híbrido de 1 día** con 4 tracks por carrera (`Software / IA`, `Videojuegos`, `Ciberseguridad`, `Negocios / Marketing`).
 - **Enfoque metodológico:** Estructuras de orquestación de **Google** (Antigravity + ADK / Cloud) contrastadas con principios compartidos por **Anthropic (Claude)** (*Workflows deterministas vs. Agentes autónomos*, *Ingeniería de contexto* y *Model Tiering*).
 
 ---
 
-## 1. Concepto del Proyecto y Stack Técnico
+## 1. Definición de Producto (Decisiones de `/grill-me`)
 
-El objetivo es construir en vivo un producto web interactivo completo con **4 vistas conectadas** para que cada disciplina de la audiencia se vea representada por un agente:
+- **Formato del evento:** Congreso + Hackathon híbrido de 1 día con 4 tracks por carrera:
+  - **Software / IA** *(badge índigo)*
+  - **Videojuegos** *(badge morado)*
+  - **Ciberseguridad** *(badge rojo/coral)*
+  - **Negocios / Marketing** *(badge esmeralda)*
+- **Boletos y monetización (MXN):**
+  - **Estudiante:** `$0 MXN` *(gratis con cupo limitado a 120 lugares)*
+  - **Pro / Externo:** `$350 MXN` *(acceso total + constancia + workshops)*
+  - **Patrocinador:** `$5,000 MXN` *(stand + mención de marca + 5 pases Pro)*
+- **Estilo visual:** **Light Mode Minimalista** con **badges de color por carrera** (alto contraste, súper legible en videollamadas con compresión).
+- **Escenario realista de Ciberseguridad:** El formulario incluye un campo opcional de *"Nota / Bio para tu gafete"* que en Fase 3 se renderiza sin sanitizar en la vista previa del pase, permitiendo que el auditor de Ciberseguridad de Fase 4 (`run_workflow`) detecte una vulnerabilidad **XSS (`severity: "high"`)** real y la parchee automáticamente en vivo.
 
-1. `index.html` — **Landing Comercial** *(Marketing / Negocios)*: propuesta de valor, planes de monetización, formulario de registro beta y CTA directo al juego.
-2. `game.html` + `js/game.js` — **Mini-Juego Arcade en Canvas 2D** *(Videojuegos / Software)*: jugable con teclado/mouse, puntuación, vidas, dificultad progresiva y guardado de partidas.
-3. `dashboard.html` + `js/dashboard.js` — **Dashboard de KPIs y Simulador de Ingresos** *(Administración / Negocios)*: métricas reales de partidas/registros + simulador interactivo de usuarios, conversión, precio y LTV/CAC.
-4. `audit-report.html` — **Scorecard de Auditoría** *(Ciberseguridad / Marketing / Software)*: generado automáticamente mediante un workflow determinista en Python con validación por JSON Schema.
+### Arquitectura de 4 Vistas Conectadas (100% local, HTML5 + CSS3 + JS puro + SVG)
+1. `index.html` — **Landing del Evento** *(Marketing / Negocios)*: hero minimalista, cuenta regresiva, tracks con badges de color, planes de boletos con cupo en vivo y formulario de registro.
+2. `agenda.html` + `js/agenda.js` — **Agenda Interactiva y Pase Digital** *(Software / Videojuegos / UX)*: filtros por track, constructor **"Mi Agenda"** con **detector automático de choques de horario** y **Pase Digital con QR en SVG** personalizado.
+3. `dashboard.html` + `js/dashboard.js` — **Panel de Dirección y Finanzas** *(Administración / Negocios)*: aforo e ingresos reales desde `shared-store.js`, gráfica SVG por track y **simulador interactivo de punto de equilibrio** (boletos Pro + patrocinadores vs. costos fijos).
+4. `audit-report.html` — **Scorecard de Auditoría** *(Ciberseguridad / Marketing / Software)*: generado automáticamente por `run_workflow` en Python con validación JSON Schema + registro de parches aplicados.
 
-### ¿Por qué HTML5 + CSS3 + Vanilla JS (ES Modules) + Canvas 2D?
-- **Cero fricción en vivo:** sin `npm install`, sin compiladores ni dependencias externas que puedan fallar con la red de la universidad.
-- **Servidor instantáneo:** `python3 -m http.server 8000`.
-- **Propiedad limpia de archivos:** cada agente del `/swarm` edita archivos independientes, evitando conflictos de integración.
-- **Transparencia pedagógica:** perfiles técnicos ven código limpio y perfiles de negocio entienden inmediatamente el resultado visual.
+### ¿Por qué HTML5 + CSS3 + Vanilla JS (ES Modules) + SVG?
+- **Cero fricción en vivo:** sin `npm install`, sin compiladores ni dependencias externas que fallen con el Wi-Fi universitario.
+- **Servidor instantáneo:** `python3 -m http.server 8000` (o `./demo.sh serve`).
+- **Propiedad estricta de archivos:** cada agente del `/swarm` edita archivos independientes sin colisiones.
 
 ---
 
@@ -29,40 +39,41 @@ El objetivo es construir en vivo un producto web interactivo completo con **4 vi
 
 | Minuto | Bloque | Contenido / Comando |
 | :---: | :--- | :--- |
-| **00–08** | Marco teórico | De un chatbot a equipos de agentes: ingeniería de contexto, Workflows vs. Agentes (Google + Anthropic). |
-| **08–12** | Mapa de Antigravity | Estructuras de Google, comandos `/` y dónde monitorear subagentes (Agent Side Panel / Auxiliary Pane). |
+| **00–08** | Marco teórico | De chatbot a equipos de agentes: ingeniería de contexto, Workflows vs. Agentes (Google + Anthropic). |
+| **08–12** | Mapa de Antigravity | Estructuras de Google, comandos `/` y dónde ver subagentes (Agent Side Panel / Auxiliary Pane). |
 | **12–16** | **Fase 1** | `/grill-me` — Entrevista interactiva con participación del público. |
-| **16–20** | **Fase 2** | `/plan` — Arquitectura, `GEMINI.md` y contrato compartido. |
+| **16–20** | **Fase 2** | `/plan` — Arquitectura, `GEMINI.md` y contrato compartido (`shared-store.js`). |
 | **20–31** | **Fase 3** | `/swarm` — 4 agentes multidisciplinarios construyendo en paralelo. |
-| **31–38** | **Fase 4** | `run_workflow` — Auditoría determinista (*Fan-out / Fan-in* + JSON Schema) y corrección. |
-| **38–43** | **Fase 5** | `/browser` — Subagente probando la app y el juego en vivo en Chrome. |
+| **31–38** | **Fase 4** | `run_workflow` — Auditoría determinista (*Fan-out / Fan-in* + JSON Schema) + parcheo XSS en vivo. |
+| **38–43** | **Fase 5** | `/browser` — Subagente probando registro, pase QR, detector de choques y finanzas en Chrome. |
 | **43–48** | **Fase 6** | Cierre (`/learn`, `/schedule`, `/teamwork`, `/goal`) + Q&A. |
 
 ---
 
-## 3. Fase 0 — Preparación Previa (antes del 10 de diciembre)
+## 3. Control Reversible con `demo.sh` (Práctica, Revisores y Plan B en Vivo)
 
-1. Verificar que el repositorio esté limpio en `main` y probar `python3 -m http.server 8000`.
-2. Confirmar la cuenta iniciada en Antigravity IDE / Antigravity 2.0 y los modelos disponibles (ver Sección 5).
-3. Hacer un ensayo general y guardar **tags de respaldo en Git** (`backup-f2-plan`, `backup-f3-swarm`, `backup-f4-audit`) para poder saltar a cualquier fase con `git checkout` si hay retrasos de red en vivo.
-4. Ajustar zoom/fuente del IDE y dejar abierto el panel de **Subagentes** para que la audiencia observe el paralelismo en tiempo real.
+Antes de cada ensayo, demostración a revisores o presentación real:
+- `./demo.sh reset` → Reinicia la rama desechable `live-demo` exactamente al estado limpio de `main` (sin borrar tus PDFs ignorados) y detiene cualquier servidor en el puerto `8000`. **Abre una conversación nueva en Antigravity** para memoria limpia.
+- `./demo.sh jump 2` / `3` / `4` → Salta en 1 segundo al resultado verificado de esa fase (`checkpoint-2-plan`, `checkpoint-3-swarm`, `checkpoint-4-audit`).
+- `./demo.sh serve` → Levanta `http://localhost:8000` para inspección rápida.
+- `./demo.sh status` → Muestra rama actual y checkpoints disponibles.
 
 ---
 
 ## 4. Plan Detallado por Fases (Modos, Comandos, Modelos y Prompts)
 
-### Fase 1 — Alineación Interactiva de Producto (Min 12–16 | 4 min)
+### Fase 1 — Alineación Interactiva con el Público (Min 12–16 | 4 min)
 
 - **Comando `/`:** `/grill-me`
 - **Modo de orquestación:** **Human-in-the-Loop Scoping (Agente consultivo único)**
-- **Por qué este modo:** Evita asumir requisitos ambiguos antes de escalar a múltiples agentes. En ingeniería real y en negocio, primero se acota el alcance. Además, involucra a la audiencia en vivo permitiendo que voten la temática y el modelo de monetización.
+- **Por qué este modo:** Elimina ambigüedad antes de paralelizar agentes y permite involucrar a estudiantes de distintas carreras votando decisiones clave en vivo.
 - **Modelo sugerido:**
-  - *Plan Pro / Ultra:* `Gemini 4 Neon (Medium)` — excelente criterio de producto/negocio y baja latencia.
+  - *Plan Pro / Ultra:* `Gemini 4 Neon (Medium)` — gran criterio de producto/negocio y baja latencia.
   - *Plan Free (solo Flash):* `Gemini 3.8 Flash (High)`.
 
 **Prompt para copiar y pegar:**
 ```text
-/grill-me Quiero construir en vivo una demo web ligera (HTML5, CSS y JS puro, sin frameworks ni npm) de un lanzamiento de producto llamado "Studio-in-a-Box": incluye un mini-juego arcade en Canvas 2D, una landing comercial para captar usuarios y un dashboard de métricas de negocio. Hazme máximo 4 preguntas cortas de opción múltiple (temática del juego, modelo de monetización, público objetivo y estilo visual) para alinear las decisiones antes de planear la arquitectura.
+/grill-me Quiero construir en vivo una demo web ligera (HTML5, CSS y JS puro, sin frameworks ni npm) llamada "EventPulse": el portal de un congreso + hackathon universitario híbrido de 1 día con 4 tracks (Software/IA, Videojuegos, Ciberseguridad y Negocios/Marketing). Incluye landing con registro de boletos, agenda interactiva con pase digital QR y dashboard financiero. Hazme máximo 4 preguntas cortas de opción múltiple (enfoque, esquema de boletos, estilo visual y enfoque de auditoría) para alinear decisiones antes de planear.
 ```
 
 ---
@@ -71,22 +82,22 @@ El objetivo es construir en vivo un producto web interactivo completo con **4 vi
 
 - **Comando `/`:** `/plan` *(opcionalmente con **Orchestrator Mode** activado)*
 - **Modo de orquestación:** **Planner → Executor (Plan-and-Execute)**
-- **Por qué este modo:** Separa el razonamiento arquitectónico de la ejecución masiva. Definir `GEMINI.md` (reglas globales de seguridad y estilo) y `js/shared-store.js` (contrato de datos único) antes de paralelizar evita colisiones de archivos y discrepancias entre agentes.
+- **Por qué este modo:** Separa el razonamiento arquitectónico de la escritura paralela. Define `GEMINI.md` (reglas globales y propiedad de archivos), `css/styles.css` (Light Mode Minimalista + badges por carrera) y `js/shared-store.js` (catálogo de charlas, boletos en MXN y persistencia) para que ningún agente se pise ni invente interfaces distintas.
 - **Modelo sugerido:**
-  - *Plan Pro / Ultra:* `Gemini 4 Neon (High)` o `Orchestrator Mode` (planeador de alto razonamiento + ejecutor rápido).
+  - *Plan Pro / Ultra:* `Gemini 4 Neon (High)` o `Orchestrator Mode`.
   - *Plan Free (solo Flash):* `Gemini 3.8 Flash (High)`.
 
 **Prompt para copiar y pegar:**
 ```text
-/plan Con base en las decisiones que acabamos de definir, diseña la arquitectura del proyecto y crea únicamente la base compartida (sin programar todavía las 3 vistas completas):
-1. Un archivo GEMINI.md con reglas obligatorias para todos los agentes: diseño responsive consistente, código seguro (sin innerHTML con datos de usuario para evitar XSS), y mapa estricto de qué archivo pertenece a cada módulo.
-2. Estructura de carpetas:
-   - index.html (Landing comercial - dueño: @marketing-ui)
-   - game.html y js/game.js (Mini-juego Canvas 2D - dueño: @game-dev)
-   - dashboard.html y js/dashboard.js (KPIs y simulador de negocio - dueño: @biz-analytics)
-   - css/styles.css (sistema de diseño base con variables CSS y barra de navegación compartida)
-   - js/shared-store.js (contrato único sobre localStorage para guardar sesiones de juego, puntajes y registros beta)
-3. Crea ahora mismo solo GEMINI.md, css/styles.css y js/shared-store.js para que sirvan de contrato antes de lanzar el equipo paralelo.
+/plan Con base en las decisiones definidas (Congreso + Hackathon híbrido de 1 día con 4 tracks: Software/IA, Videojuegos, Ciberseguridad, Negocios/Marketing; boletos en MXN: Estudiante $0 con cupo de 120, Pro/Externo $350, Patrocinador $5,000; estilo Light Mode Minimalista con badges de color por carrera), diseña la arquitectura de EventPulse y crea únicamente la base compartida:
+1. GEMINI.md con reglas obligatorias para todos los agentes: diseño Light Mode Minimalista responsive, uso estricto del catálogo de precios en shared-store.js y mapa de propiedad exclusiva de archivos.
+2. Estructura del proyecto:
+   - index.html y js/landing.js (Landing, countdown, boletos y registro - dueño: @marketing-ui)
+   - agenda.html y js/agenda.js (Agenda por carrera, detector de choques de horario y pase digital QR en SVG - dueño: @product-dev)
+   - dashboard.html y js/dashboard.js (Aforo real por track y simulador interactivo de punto de equilibrio - dueño: @biz-analytics)
+   - css/styles.css (sistema de diseño Light Mode Minimalista con variables CSS, badges por carrera y navbar compartida)
+   - js/shared-store.js (contrato único sobre localStorage con catálogo de 8 sesiones con al menos 2 pares en el mismo horario para probar choques, precios fijos de boletos, asistentes iniciales realistas y helpers de lectura/escritura)
+3. Crea ahora mismo solo GEMINI.md, css/styles.css y js/shared-store.js como contrato base antes de lanzar el equipo paralelo.
 ```
 
 ---
@@ -95,78 +106,78 @@ El objetivo es construir en vivo un producto web interactivo completo con **4 vi
 
 - **Comando `/`:** `/swarm`
 - **Modo de orquestación:** **Agent Swarm — Coordinador + Workers en Paralelo en Tablero Compartido (*Sectioning* + Verificador Adversario)**
-- **Por qué este modo:** Existen 3 módulos independientes en archivos separados que pueden ejecutarse al mismo tiempo, pero requieren coordinación horizontal (navegación y eventos compartidos en `shared-store.js`) más una revisión independiente antes de integrar (`@verifier`). El chat principal actúa como coordinador y los workers colaboran en un tablero compartido usando `@menciones`.
+- **Por qué este modo:** Las 3 vistas están en archivos separados y se construyen simultáneamente, pero comparten datos (`shared-store.js`) y navegación, por lo que requieren coordinación por `@menciones` en tablero compartido y validación final por `@verifier`.
 - **Modelo sugerido (*Model Tiering* de Google):**
-  - *Plan Pro / Ultra:* Coordinador en `Gemini 4 Neon (High)` · Workers (`@game-dev`, `@marketing-ui`, `@biz-analytics`, `@verifier`) en `Gemini 4 Hydrogen` o `Gemini 3.8 Flash (Medium)` para máxima velocidad en vivo y eficiencia de cuota.
+  - *Plan Pro / Ultra:* Coordinador en `Gemini 4 Neon (High)` · Workers en `Gemini 4 Hydrogen` o `Gemini 3.8 Flash (Medium)`.
   - *Plan Free (solo Flash):* Coordinador en `Gemini 3.8 Flash (High)` · Workers en `Gemini 3.8 Flash (Medium)`.
 
 **Prompt para copiar y pegar:**
 ```text
-/swarm Vamos a construir en paralelo las 3 vistas del producto respetando GEMINI.md, css/styles.css y el contrato de js/shared-store.js. Coordina a este equipo de 4 agentes especializados (usa modelos rápidos para los workers para priorizar velocidad):
+/swarm Vamos a construir en paralelo las 3 vistas de EventPulse respetando GEMINI.md, css/styles.css (Light Mode Minimalista con badges por carrera) y el contrato de js/shared-store.js. Coordina a este equipo de 4 agentes especializados (usa modelos rápidos para los workers):
 
-1. @game-dev (dueño exclusivo de game.html y js/game.js): construye el mini-juego arcade jugable en HTML5 Canvas 2D con controles de teclado/mouse, sistema de puntaje, vidas, dificultad progresiva, botón de reinicio y guardado de partidas/puntajes usando shared-store.js.
-2. @marketing-ui (dueño exclusivo de index.html): construye la landing comercial con hero atractivo, propuesta de valor, tabla de planes/monetización, formulario funcional de registro beta (guardando en shared-store.js sin usar innerHTML inseguro) y CTA directo a game.html y dashboard.html.
-3. @biz-analytics (dueño exclusivo de dashboard.html y js/dashboard.js): construye el tablero de métricas de negocio que lee partidas y registros reales desde shared-store.js, muestra gráficas limpias (en Canvas/SVG sin librerías externas pesadas) e incluye un simulador interactivo con sliders de usuarios, conversión y precio para calcular ingresos mensuales y LTV/CAC.
-4. @verifier: una vez que los tres terminen, verifica consistencia de navegación entre index.html, game.html y dashboard.html, revisa que no haya errores de sintaxis JS ni rutas rotas, y confirma que todos usan correctamente shared-store.js.
+1. @marketing-ui (dueño exclusivo de index.html y js/landing.js): construye la landing del evento con hero limpio, cuenta regresiva funcional al 10 de diciembre, tarjetas de los 4 tracks con sus badges de color, tabla de boletos (Estudiante $0 con cupo restante en vivo, Pro/Externo $350 MXN, Patrocinador $5,000 MXN) y formulario de registro con campo opcional "Nota / Bio para tu gafete" que guarde al asistente en shared-store.js y muestre confirmación con enlace a agenda.html.
+2. @product-dev (dueño exclusivo de agenda.html y js/agenda.js): construye la agenda interactiva filtrable por track, botón "Agregar a Mi Agenda" que detecta automáticamente choques de horario y muestra una alerta visual clara, y una tarjeta de Pase Digital con código QR determinista en SVG para el último asistente registrado (mostrando su nombre, boleto, track y nota del gafete).
+3. @biz-analytics (dueño exclusivo de dashboard.html y js/dashboard.js): construye el panel de dirección que lee asistentes e ingresos reales desde shared-store.js, muestra KPIs y una gráfica limpia en SVG por track, e incluye un simulador interactivo de punto de equilibrio con sliders (boletos Pro, patrocinadores y costos fijos en MXN) calculando ingresos, margen y porcentaje de equilibrio.
+4. @verifier: cuando los tres terminen, verifica navegación consistente entre index.html, agenda.html y dashboard.html, revisa cero errores de sintaxis JS y confirma que las 3 páginas usan correctamente shared-store.js.
 ```
+
+> **Nota para el escenario realista de Ciberseguridad:** Si el campo *"Nota / Bio para tu gafete"* se renderiza en la tarjeta del pase digital mediante `innerHTML` sin sanitizar (un error real muy común en prototipos rápidos), el auditor de Fase 4 lo detectará automáticamente como `severity: "high"` (XSS) y lo parcheará a `textContent` en vivo.
 
 ---
 
-### Fase 4 — Auditoría Determinista Multi-Carrera + Corrección (Min 31–38 | 7 min)
+### Fase 4 — Auditoría Determinista Multi-Carrera + Parcheo Automático (Min 31–38 | 7 min)
 
 - **Primitiva:** **Dynamic Workflow (`run_workflow`)** en Python
 - **Modo de orquestación:** **Workflow Determinista (*Fan-out / Fan-in* + *Evaluator-Optimizer* con JSON Schema)**
-- **Por qué este modo:** Contrasta directamente con `/swarm`. Cuando el proceso debe ser repetible, objetivo y auditable, el **código Python** controla el flujo (`phase`, `parallel`, `agent` con `schema`) y obliga a cada auditor a entregar un JSON estructurado. Así se evita la contaminación de contexto y se automatiza la generación del reporte y las correcciones críticas.
+- **Por qué este modo:** Contrasta con `/swarm`: aquí el código Python dicta el flujo (`phase`, `parallel`, `agent` con `schema`) para ejecutar una auditoría repetible, objetiva y sin contaminar el contexto principal, generando el Scorecard y parcheando automáticamente fallos `high`.
 - **Modelo sugerido:**
-  - *Plan Pro / Ultra:* Orquestador en `Gemini 4 Neon (Medium)` · Auditores dentro de `parallel()` con `model="flash"`.
+  - *Plan Pro / Ultra:* Orquestador en `Gemini 4 Neon (Medium)` · Auditores en `model="flash"`.
   - *Plan Free (solo Flash):* `Gemini 3.8 Flash (Medium)`.
 
 **Prompt para copiar y pegar:**
 ```text
-Ejecuta un workflow dinámico usando run_workflow (script en Python) con dos fases deterministas para auditar el proyecto recién construido:
+Ejecuta un workflow dinámico usando run_workflow (script en Python) con dos fases deterministas para auditar EventPulse:
 
 Fase 1 ("Auditoria Paralela"): usa parallel() para lanzar 3 agentes auditores independientes con model="flash" que devuelvan estrictamente un JSON Schema con {area, score_0_100, summary, findings: [{severity: "high"|"medium"|"low", file, issue, recommendation}]}:
-- Auditor 1 (Ciberseguridad): revisa index.html, game.html, dashboard.html y js/*.js buscando XSS (innerHTML/eval), falta de validación de entradas, manipulación trivial de puntajes o datos inseguros en localStorage.
-- Auditor 2 (Marketing y Conversión): revisa index.html y dashboard.html evaluando claridad de la propuesta de valor, fuerza del CTA, fricción del formulario y coherencia del modelo de monetización.
-- Auditor 3 (Ingeniería de Software y UX): revisa accesibilidad, responsividad, manejo de errores en consola y claridad de controles del juego.
+- Auditor 1 (Ciberseguridad): revisa index.html, agenda.html, dashboard.html y js/*.js buscando XSS (innerHTML/eval en campos de usuario como nombre o nota del gafete), manipulación de precios de boletos en el cliente y validación insuficiente de entradas.
+- Auditor 2 (Marketing y Conversión): revisa index.html y dashboard.html evaluando claridad de la propuesta del evento, fuerza del CTA, fricción del registro y atractivo de los niveles de boletos/patrocinios.
+- Auditor 3 (Ingeniería de Software y UX): revisa el detector de choques de horario en agenda.js, accesibilidad, responsividad y manejo de errores cuando no hay registros previos.
 
 Fase 2 ("Reporte y Correccion"):
-- Con el JSON consolidado, genera una página visual audit-report.html (conectada a la navegación) mostrando un Scorecard ejecutivo con las 3 calificaciones y los hallazgos priorizados.
-- Si existen hallazgos con severity == "high" en Ciberseguridad o Software, aplica automáticamente las correcciones necesarias en el código y registra en audit-report.html qué se corrigió.
+- Con el JSON consolidado, genera audit-report.html (en el mismo estilo Light Mode Minimalista y conectado a la navbar) mostrando un Scorecard ejecutivo con las 3 calificaciones y los hallazgos priorizados.
+- Si existen hallazgos con severity == "high" en Ciberseguridad o Software, aplica automáticamente los parches en el código fuente y documenta en audit-report.html el antes y después de cada corrección.
 ```
 
 ---
 
-### Fase 5 — Prueba Visual y Funcional Autónoma en Vivo (Min 38–43 | 5 min)
+### Fase 5 — Validación End-to-End en Vivo en Chrome (Min 38–43 | 5 min)
 
 - **Comando `/`:** `/browser`
-- **Modo de orquestación:** **Subagente Especializado con Aislamiento de Contexto (Delegación 1 a 1)**
-- **Por qué este modo:** La automatización en navegador genera gran volumen de estado (DOM, capturas, consola). Delegarlo al subagente `/browser` mantiene limpia la conversación principal y demuestra verificación visual end-to-end en vivo.
+- **Modo de orquestación:** **Subagente Especializado Aislado (Chrome DevTools)**
+- **Por qué este modo:** Mantiene todo el ruido del DOM, capturas y logs de consola fuera de la conversación principal mientras el auditorio ve a la IA probar el sitio real en Chrome.
 - **Modelo sugerido:**
   - *Plan Pro / Ultra:* `Gemini 4 Neon (Medium)`.
   - *Plan Free (solo Flash):* `Gemini 3.8 Flash (Medium)`.
 
 **Prompt para copiar y pegar:**
 ```text
-Levanta un servidor local en el puerto 8000 (python3 -m http.server 8000) y luego usa /browser para abrir http://localhost:8000 y hacer una verificación completa en vivo:
-1. En index.html, revisa visualmente el diseño, registra un correo de prueba en el formulario beta y haz clic en el CTA para ir al juego.
-2. En game.html, inicia una partida, interactúa brevemente con los controles para confirmar que el Canvas responde y que no hay errores en la consola del navegador.
-3. Navega a dashboard.html y mueve uno de los sliders del simulador de negocio para confirmar que las métricas y gráficas se actualizan.
-4. Abre audit-report.html para mostrar el Scorecard final de Ciberseguridad, Marketing y Software.
-Al terminar, dame un resumen corto con el estado de cada vista y si hubo errores en consola.
+Levanta un servidor local en el puerto 8000 (python3 -m http.server 8000) y usa /browser para abrir http://localhost:8000 y verificar EventPulse en vivo:
+1. En index.html, revisa el diseño Light Mode Minimalista y registra a un asistente de prueba en el track de Ciberseguridad con boleto Pro ($350) y una nota de gafete.
+2. Navega a agenda.html, confirma que aparece su Pase Digital con QR en SVG, filtra por track y selecciona dos sesiones del mismo horario para comprobar que aparece la alerta de choque.
+3. Entra a dashboard.html, verifica que el nuevo asistente y los $350 MXN se reflejan en los KPIs reales y mueve un slider del simulador de punto de equilibrio.
+4. Abre audit-report.html para mostrar el Scorecard final y los parches aplicados, y confirma si hubo cero errores en consola.
 ```
 
 ---
 
 ### Fase 6 — Cierre: Memoria, Automatización y Escala (Min 43–48 | 5 min)
 
-- **Comandos a presentar conceptualmente (o `/learn` en vivo si sobran 2 minutos):**
-  - **`/learn` (Memoria organizacional):** convertir aprendizajes y reglas en una *Skill* reutilizable.
-    ```text
-    /learn Convierte las reglas de seguridad frontend y el checklist de auditoría de 3 perspectivas que usamos hoy en una skill reutilizable para futuros lanzamientos web de este equipo.
-    ```
-  - **`/schedule` (Operación periódica):** programar auditorías recurrentes o reportes automáticos tipo cron (muy relevante para Administración y Ciberseguridad).
-  - **`/teamwork` y `/goal` (Escala larga):** cuándo pasar de un `/swarm` de minutos a equipos multi-hito de días o tareas autónomas de larga duración con compuertas de auditoría.
+- **`/learn` (Memoria reutilizable):**
+  ```text
+  /learn Convierte nuestras reglas anti-XSS en frontend y el checklist de auditoría multi-carrera (Ciberseguridad, Marketing, Software) en una skill reutilizable para futuros proyectos web.
+  ```
+- **`/schedule` (Operación periódica):** Mostrar cómo Administración programaría un corte diario de registros y punto de equilibrio.
+- **`/teamwork` y `/goal` (Escala multi-hito):** Explicar cuándo escalar de un `/swarm` de minutos a proyectos largos de días o semanas con compuertas de auditoría.
 
 ---
 
@@ -180,12 +191,3 @@ Al terminar, dame un resumen corto con el estado de cada vista y si hubo errores
 | **4. Auditoría** | `run_workflow` | Workflow Determinista (Fan-out + JSON) | Orq: `Neon (Medium)` · Auditores: `flash` | `Gemini 3.8 Flash (Medium)` |
 | **5. Verificación** | `/browser` | Subagente aislado especializado | `Gemini 4 Neon (Medium)` | `Gemini 3.8 Flash (Medium)` |
 | **6. Cierre** | `/learn` · `/schedule` · `/teamwork` | Memoria, Cron y Escala Multi-Hito | `Gemini 4 Hydrogen` / `3.8 Flash` | `Gemini 3.8 Flash (Medium)` |
-
----
-
-## 6. Checklist de Contingencia para Demo en Vivo
-
-- [ ] Probar previamente el flujo completo y etiquetar los commits de respaldo (`backup-f2-plan`, `backup-f3-swarm`, `backup-f4-audit`).
-- [ ] Verificar que el puerto `8000` esté libre antes de empezar (`lsof -i :8000`).
-- [ ] Tener abierto el panel de Subagentes / Auxiliary Pane para mostrar la ejecución paralela en pantalla compartida.
-- [ ] Llevar una diapositiva resumen comparando **Google (Antigravity + ADK)** y **Anthropic (Claude)** en 4 principios: *Ingeniería de contexto*, *Workflow determinista vs. Agente autónomo*, *Model Tiering* y *Contratos claros*.
