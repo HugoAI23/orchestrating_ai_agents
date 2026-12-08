@@ -131,6 +131,28 @@ const INITIAL_SCORES = [
   },
 ];
 
+const MAX_SCORE = 99999;
+const MAX_COFFEES = 999;
+const MAX_HISTORY = 100;
+const memoryStore = new Map();
+
+function readStorage(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return memoryStore.get(key) ?? null;
+  }
+}
+
+function writeStorage(key, value) {
+  memoryStore.set(key, value);
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Respaldo en memoria activo si localStorage está restringido o sin cuota
+  }
+}
+
 function safeParse(raw, fallback) {
   try {
     return raw ? JSON.parse(raw) : fallback;
@@ -139,13 +161,39 @@ function safeParse(raw, fallback) {
   }
 }
 
+function clampFiniteInt(val, min, max) {
+  const num = Number(val);
+  if (!Number.isFinite(num)) return min;
+  return Math.min(max, Math.max(min, Math.round(num)));
+}
+
+function normalizeScoreEntry(row, idx = 0) {
+  if (!row || typeof row !== 'object') return null;
+  const nickname = String(row.nickname || 'Lobo Hybridge').trim().slice(0, 32) || 'Lobo Hybridge';
+  const careerId = CAREER_MAP[row.careerId] ? row.careerId : 'software-ia';
+  return {
+    id: String(row.id || `RUN-${101 + idx}`).slice(0, 24),
+    nickname,
+    careerId,
+    score: clampFiniteInt(row.score, 0, MAX_SCORE),
+    coffees: clampFiniteInt(row.coffees, 0, MAX_COFFEES),
+    shoutout: String(row.shoutout || '').trim().slice(0, 100),
+    createdAt: typeof row.createdAt === 'string' ? row.createdAt : new Date().toISOString(),
+  };
+}
+
 export function getActivePlayer() {
-  const stored = safeParse(localStorage.getItem(STORAGE_KEYS.player), null);
+  const stored = safeParse(readStorage(STORAGE_KEYS.player), null);
   if (!stored || typeof stored !== 'object' || !CAREER_MAP[stored.careerId]) {
-    localStorage.setItem(STORAGE_KEYS.player, JSON.stringify(DEFAULT_PLAYER));
+    writeStorage(STORAGE_KEYS.player, JSON.stringify(DEFAULT_PLAYER));
     return { ...DEFAULT_PLAYER };
   }
-  return stored;
+  const nickname = String(stored.nickname || '').trim().slice(0, 32);
+  return {
+    nickname: nickname.length >= 2 ? nickname : DEFAULT_PLAYER.nickname,
+    careerId: stored.careerId,
+    shoutout: String(stored.shoutout || '').trim().slice(0, 100),
+  };
 }
 
 export function saveActivePlayer({ nickname, careerId, shoutout = '' }) {
@@ -161,32 +209,35 @@ export function saveActivePlayer({ nickname, careerId, shoutout = '' }) {
     careerId,
     shoutout: String(shoutout || '').trim().slice(0, 100),
   };
-  localStorage.setItem(STORAGE_KEYS.player, JSON.stringify(profile));
+  writeStorage(STORAGE_KEYS.player, JSON.stringify(profile));
   return profile;
 }
 
 export function getScores() {
-  const stored = safeParse(localStorage.getItem(STORAGE_KEYS.scores), null);
+  const stored = safeParse(readStorage(STORAGE_KEYS.scores), null);
   if (!Array.isArray(stored) || stored.length === 0) {
-    localStorage.setItem(STORAGE_KEYS.scores, JSON.stringify(INITIAL_SCORES));
+    writeStorage(STORAGE_KEYS.scores, JSON.stringify(INITIAL_SCORES));
     return [...INITIAL_SCORES];
   }
-  return stored;
+  const sanitized = stored.map((row, i) => normalizeScoreEntry(row, i)).filter(Boolean);
+  return sanitized.length > 0 ? sanitized : [...INITIAL_SCORES];
 }
 
 export function recordRun({ nickname, careerId, score, coffees = 0, shoutout = '' }) {
   const list = getScores();
-  const entry = {
-    id: `RUN-${101 + list.length}`,
-    nickname: String(nickname || 'Lobo Hybridge').trim().slice(0, 32) || 'Lobo Hybridge',
-    careerId: CAREER_MAP[careerId] ? careerId : 'software-ia',
-    score: Math.max(0, Math.round(Number(score) || 0)),
-    coffees: Math.max(0, Math.round(Number(coffees) || 0)),
-    shoutout: String(shoutout || '').trim().slice(0, 100),
+  const entry = normalizeScoreEntry({
+    id: `RUN-${Date.now().toString(36).toUpperCase().slice(-5)}`,
+    nickname,
+    careerId,
+    score,
+    coffees,
+    shoutout,
     createdAt: new Date().toISOString(),
-  };
+  }, list.length);
+
   list.push(entry);
-  localStorage.setItem(STORAGE_KEYS.scores, JSON.stringify(list));
+  const trimmed = list.slice(-MAX_HISTORY);
+  writeStorage(STORAGE_KEYS.scores, JSON.stringify(trimmed));
   return entry;
 }
 
@@ -199,9 +250,9 @@ export function getCampaignSummary() {
   let topScore = 0;
 
   for (const row of scores) {
-    const pts = Number(row.score) || 0;
+    const pts = clampFiniteInt(row.score, 0, MAX_SCORE);
     totalPoints += pts;
-    totalCoffees += Number(row.coffees) || 0;
+    totalCoffees += clampFiniteInt(row.coffees, 0, MAX_COFFEES);
     if (pts > topScore) topScore = pts;
     if (pointsByCareer[row.careerId] !== undefined) {
       pointsByCareer[row.careerId] += pts;
@@ -237,6 +288,6 @@ export function formatMXN(amount) {
 }
 
 export function resetDemoData() {
-  localStorage.setItem(STORAGE_KEYS.player, JSON.stringify(DEFAULT_PLAYER));
-  localStorage.setItem(STORAGE_KEYS.scores, JSON.stringify(INITIAL_SCORES));
+  writeStorage(STORAGE_KEYS.player, JSON.stringify(DEFAULT_PLAYER));
+  writeStorage(STORAGE_KEYS.scores, JSON.stringify(INITIAL_SCORES));
 }

@@ -58,6 +58,7 @@ function playTone(freq, duration, type = 'square', gainVal = 0.05) {
 // Game State
 const state = {
   mode: 'ready', // 'ready' | 'running' | 'gameover'
+  gameOverAt: 0,
   score: 0,
   highScore: getCampaignSummary().topScore,
   coffees: 0,
@@ -138,6 +139,9 @@ function startGame() {
 }
 
 function triggerJump() {
+  if (state.mode === 'gameover' && performance.now() - state.gameOverAt < 350) {
+    return;
+  }
   if (state.mode !== 'running') {
     startGame();
     return;
@@ -205,6 +209,8 @@ function spawnCoffee() {
 
 function finishRun() {
   state.mode = 'gameover';
+  state.gameOverAt = performance.now();
+  player.ducking = false;
   playTone(180, 0.25, 'sawtooth', 0.06);
 
   const finalScore = Math.floor(state.score);
@@ -570,9 +576,8 @@ function renderLeaderboard() {
 
     const shout = document.createElement('div');
     shout.className = 'lb-shoutout';
-    // Escenario controlado para la auditoría de Ciberseguridad (Fase 4):
-    // Renderizar el lema del jugador con innerHTML crea un vector XSS almacenado/DOM.
-    shout.innerHTML = row.shoutout || '¡Orgullo Hybridge!';
+    // Parche de Ciberseguridad (Fase 4): textContent neutraliza XSS almacenado/DOM.
+    shout.textContent = row.shoutout || '¡Orgullo Hybridge!';
 
     li.append(top, shout);
     list.appendChild(li);
@@ -581,13 +586,19 @@ function renderLeaderboard() {
 
 // Controls
 window.addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const tag = document.activeElement?.tagName;
+  const interactiveFocus = tag === 'BUTTON' || tag === 'A' || tag === 'INPUT' || tag === 'SELECT';
+
   if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+    if (e.code === 'Space' && interactiveFocus) return;
+    if (e.repeat) return;
     e.preventDefault();
     triggerJump();
   } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
     e.preventDefault();
     setDuck(true);
-  } else if (e.code === 'KeyR') {
+  } else if (e.code === 'KeyR' && !interactiveFocus) {
     startGame();
   }
 });
@@ -598,13 +609,16 @@ window.addEventListener('keyup', (e) => {
   }
 });
 
+window.addEventListener('blur', () => setDuck(false));
+
 canvas.addEventListener('pointerdown', () => triggerJump());
 document.getElementById('btn-start').addEventListener('click', () => startGame());
-document.getElementById('btn-jump').addEventListener('click', () => triggerJump());
+document.getElementById('btn-jump').addEventListener('pointerdown', () => triggerJump());
 
 const duckBtn = document.getElementById('btn-duck');
 duckBtn.addEventListener('pointerdown', () => setDuck(true));
 duckBtn.addEventListener('pointerup', () => setDuck(false));
+duckBtn.addEventListener('pointercancel', () => setDuck(false));
 duckBtn.addEventListener('pointerleave', () => setDuck(false));
 
 const soundBtn = document.getElementById('btn-sound');
@@ -615,9 +629,10 @@ soundBtn.addEventListener('click', () => {
 });
 
 // Main 60fps delta-time loop
-let lastTs = performance.now();
+let lastTs = null;
 function loop(ts) {
-  const dt = Math.min(0.05, (ts - lastTs) / 1000);
+  if (lastTs === null) lastTs = ts;
+  const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
   lastTs = ts;
   update(dt);
   draw();

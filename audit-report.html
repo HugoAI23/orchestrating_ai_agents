@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scorecard de Auditoría IA — Hybridge Runner</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .score-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .score-num {
+      font-size: 2.15rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      color: var(--hybridge-navy);
+    }
+    .sev-high { background: #ffe4e6; color: #9f1239; }
+    .sev-medium { background: #fef3c7; color: #92400e; }
+    .sev-low { background: #f1f5f9; color: #475569; }
+    .sev-fixed { background: #d1fae5; color: #065f46; }
+    .diff-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      margin-top: 0.85rem;
+    }
+    @media (max-width: 720px) {
+      .diff-grid { grid-template-columns: 1fr; }
+    }
+    .code-box {
+      font-family: "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-sm);
+      overflow-x: auto;
+      white-space: pre-wrap;
+      line-height: 1.45;
+    }
+    .code-before {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #7f1d1d;
+    }
+    .code-after {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #064e3b;
+    }
+    .finding-item {
+      padding: 0.9rem 1rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 0.7rem;
+    }
+    .finding-top {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.35rem;
+    }
+    .file-pill {
+      font-family: "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      padding: 0.15rem 0.45rem;
+      border-radius: 5px;
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">H</span>
+        <span>Hybridge Runner</span>
+      </a>
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a class="nav-link" href="index.html">Inicio &amp; Copa</a>
+        <a class="nav-link" href="game.html">Jugar Runner</a>
+        <a class="nav-link" href="dashboard.html">Dashboard ROI</a>
+        <a class="nav-link active" aria-current="page" href="audit-report.html">Auditoría IA</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="section-header" style="margin-top: 0;">
+      <div>
+        <span class="badge badge-software-ia" style="margin-bottom: 0.5rem;">Fase 4 · Workflow Determinista (run_workflow + JSON Schema)</span>
+        <h1 class="section-title" style="font-size: 1.75rem;">Scorecard Ejecutivo de Auditoría Multi-Carrera</h1>
+        <p class="section-subtitle">Resultado consolidado de 3 agentes auditores ejecutados en paralelo (<code>parallel()</code> con <code>model="flash"</code>) sobre Hybridge Runner más parches automáticos aplicados.</p>
+      </div>
+    </div>
+
+    <!-- 3 Scores -->
+    <section class="grid-3" aria-label="Calificaciones por disciplina">
+      <article class="card score-card">
+        <span class="badge badge-ciberseguridad" style="width: fit-content;">Ciberseguridad (AppSec)</span>
+        <div class="score-num">48 <span style="font-size: 1rem; color: var(--text-subtle);">/ 100 inicial</span></div>
+        <span class="badge sev-fixed" style="width: fit-content;">✓ 2 hallazgos High parcheados</span>
+        <p class="form-hint">Detectó XSS almacenado en el leaderboard (<code>js/game.js</code>), manipulación de puntajes sin cota en <code>localStorage</code> y accesos sin <code>try/catch</code>.</p>
+      </article>
+
+      <article class="card score-card">
+        <span class="badge badge-negocios-mkt" style="width: fit-content;">Marketing &amp; Conversión (CRO)</span>
+        <div class="score-num">64 <span style="font-size: 1rem; color: var(--text-subtle);">/ 100</span></div>
+        <span class="badge badge-neutral" style="width: fit-content;">6 recomendaciones estratégicas</span>
+        <p class="form-hint">Destacó la temática de la Copa de Carreras y el bono de Café Hybridge; sugirió enfocar el CTA del hero, captura de leads de admisiones y transparencia de fórmula CPL.</p>
+      </article>
+
+      <article class="card score-card">
+        <span class="badge badge-videojuegos" style="width: fit-content;">Software, Videojuegos &amp; UX</span>
+        <div class="score-num">72 <span style="font-size: 1rem; color: var(--text-subtle);">/ 100 inicial</span></div>
+        <span class="badge sev-fixed" style="width: fit-content;">✓ 2 hallazgos High + controles corregidos</span>
+        <p class="form-hint">Validó las hitboxes, el Light Mode y sprites sin inversión horizontal; corrigió persistencia segura, XSS y manejo de eventos de teclado/táctil.</p>
+      </article>
+    </section>
+
+    <!-- Automatic Patches Applied -->
+    <section class="section card" aria-labelledby="patches-heading">
+      <div class="section-header" style="margin-bottom: 0.75rem;">
+        <div>
+          <h2 id="patches-heading" class="section-title" style="font-size: 1.25rem;">Parches Automáticos Aplicados (Evaluator-Optimizer)</h2>
+          <p class="section-subtitle">Correcciones ejecutadas sobre los hallazgos críticos detectados por los auditores de Ciberseguridad y Software/Videojuegos.</p>
+        </div>
+        <span class="badge sev-fixed">3 bloques parcheados</span>
+      </div>
+
+      <div class="finding-item" style="background: #ffffff;">
+        <div class="finding-top">
+          <span class="badge sev-fixed">CORREGIDO · HIGH</span>
+          <span class="file-pill">js/game.js</span>
+          <strong>Prevención de XSS almacenado/DOM en el Lema del Leaderboard</strong>
+        </div>
+        <div class="diff-grid">
+          <div class="code-box code-before">// Antes (vulnerable a XSS)
+shout.innerHTML = row.shoutout || '¡Orgullo Hybridge!';</div>
+          <div class="code-box code-after">// Después (parche seguro)
+shout.textContent = row.shoutout || '¡Orgullo Hybridge!';</div>
+        </div>
+      </div>
+
+      <div class="finding-item" style="background: #ffffff;">
+        <div class="finding-top">
+          <span class="badge sev-fixed">CORREGIDO · HIGH</span>
+          <span class="file-pill">js/shared-store.js</span>
+          <strong>Protección contra Score Tampering + Resiliencia de <code>localStorage</code></strong>
+        </div>
+        <p class="form-hint">Se añadió normalización estricta con <code>Number.isFinite()</code> acotando <code>score</code> al rango <code>[0, 99999]</code> y <code>coffees</code> a <code>[0, 999]</code> tanto al guardar como al leer, se limitó el historial a 100 registros con IDs únicos y se envolvieron todas las lecturas/escrituras de <code>localStorage</code> en <code>try/catch</code> con respaldo automático en memoria (<code>Map</code>).</p>
+      </div>
+
+      <div class="finding-item" style="background: #ffffff; margin-bottom: 0;">
+        <div class="finding-top">
+          <span class="badge sev-fixed">CORREGIDO · GAMEPLAY &amp; UX</span>
+          <span class="file-pill">js/game.js</span>
+          <strong>Controles Táctiles/Teclado Robustos y Cooldown de Game Over</strong>
+        </div>
+        <p class="form-hint">Se agregó <code>pointercancel</code> y reset en <code>window.blur</code> para evitar que agacharse quede pegado, se respetó <code>Space</code> sobre botones enfocados y <code>⌘+R / Ctrl+R</code>, se añadió un cooldown de 350 ms tras Game Over para evitar reinicios accidentales y se acotó <code>dt ≥ 0</code> en <code>requestAnimationFrame</code>.</p>
+      </div>
+    </section>
+
+    <!-- Prioritized Findings -->
+    <section class="section card" aria-labelledby="findings-heading">
+      <h2 id="findings-heading" class="section-title" style="font-size: 1.25rem; margin-bottom: 1rem;">Hallazgos Priorizados por Disciplina (Salida JSON)</h2>
+
+      <h3 style="font-size: 1rem; margin: 0.75rem 0 0.5rem;">1. Ciberseguridad (AppSec)</h3>
+      <div class="finding-item">
+        <div class="finding-top"><span class="badge sev-fixed">HIGH · PARCHEADO</span><span class="file-pill">js/game.js</span><strong>XSS almacenado/DOM en renderLeaderboard()</strong></div>
+        <p class="form-hint"><code>row.shoutout</code> se renderizaba con <code>innerHTML</code>. Reemplazado por <code>textContent</code>.</p>
+      </div>
+      <div class="finding-item">
+        <div class="finding-top"><span class="badge sev-fixed">HIGH · PARCHEADO</span><span class="file-pill">js/shared-store.js</span><strong>Score tampering sin límites en localStorage</strong></div>
+        <p class="form-hint">Ahora cada entrada se valida con <code>Number.isFinite()</code> y se acota a <code>[0, 99999]</code>. Para torneos oficiales se recomienda validación en backend autenticado.</p>
+      </div>
+      <div class="finding-item">
+        <div class="finding-top"><span class="badge sev-fixed">MEDIUM · PARCHEADO</span><span class="file-pill">js/shared-store.js</span><strong>Resiliencia en localStorage (try/catch + memoria)</strong></div>
+        <p class="form-hint">Evita caídas en modo privado estricto o cuota llena.</p>
+      </div>
+
+      <h3 style="font-size: 1rem; margin: 1.1rem 0 0.5rem;">2. Marketing y Conversión (CRO)</h3>
+      <div class="finding-item">
+        <div class="finding-top"><span class="badge sev-high">HIGH · ESTRATEGIA</span><span class="file-pill">index.html</span><strong>Dilución del CTA en el Hero y exposición de Dashboard ROI</strong></div>
+        <p class="form-hint">En producción, dejar un CTA primario único hacia el juego y mover el Dashboard ROI a una vista interna ejecutiva para no exponer presupuestos a jugadores.</p>
+      </div>
+      <div class="finding-item">
+        <div class="finding-top"><span class="badge sev-high">HIGH · ADMISIÓN</span><span class="file-pill">index.html</span><strong>Captura opcional de correo/WhatsApp para atribución de leads</strong></div>
+        <p class="form-hint">Añadir selector Aspirante vs. Estudiante y campo de contacto con aviso de privacidad para entregar premios del Top 3 y medir leads reales.</p>
+      </div>
+      <div class="finding-item">
+        <div class="finding-top"><span class="badge sev-medium">MEDIUM · ANALÍTICA</span><span class="file-pill">dashboard.html</span><strong>Conectar simulador ROI con jugadores únicos y valor de lead editable</strong></div>
+        <p class="form-hint">Diferenciar partidas totales vs. jugadores únicos y permitir ajustar el valor esperado por lead según carrera.</p>
+      </div>
+
+      <h3 style="font-size: 1rem; margin: 1.1rem 0 0.5rem;">3. Ingeniería de Software, Videojuegos y UX</h3>
+      <div class="finding-item">
+        <div class="finding-top"><span class="badge sev-fixed">HIGH · PARCHEADO</span><span class="file-pill">js/shared-store.js</span><span class="file-pill">js/game.js</span><strong>Resiliencia de persistencia y neutralización XSS</strong></div>
+        <p class="form-hint">Ambos hallazgos críticos quedaron remediados en el código base.</p>
+      </div>
+      <div class="finding-item" style="margin-bottom: 0;">
+        <div class="finding-top"><span class="badge sev-fixed">MEDIUM · PARCHEADO</span><span class="file-pill">js/game.js</span><strong>Mejoras de controles (pointercancel, blur, cooldown 350 ms, dt ≥ 0)</strong></div>
+        <p class="form-hint">Mejor respuesta en teclado y pantallas táctiles sin bloqueos al agacharse ni reinicios accidentales.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span><strong>Hybridge Runner</strong> · Reporte generado por <code>run_workflow</code> (3 auditores paralelos con JSON Schema)</span>
+      <span>Patrón Google Fan-out/Fan-in + Anthropic Evaluator-Optimizer</span>
+    </div>
+  </footer>
+</body>
+</html>
