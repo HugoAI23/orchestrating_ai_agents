@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agenda &amp; Pase Digital QR — EventPulse 2026</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .agenda-layout {
+      display: grid;
+      grid-template-columns: 1.45fr 0.95fr;
+      gap: 1.35rem;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .agenda-layout { grid-template-columns: 1fr; }
+    }
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .filter-btn {
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 0.42rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .filter-btn.active {
+      background: var(--text);
+      color: #ffffff;
+      border-color: var(--text);
+    }
+    .session-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .session-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .session-card.selected {
+      border-color: var(--primary);
+      background: #f8fbff;
+    }
+    .session-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.45rem;
+    }
+    .session-time {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--surface-muted);
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+    }
+    .pass-card {
+      border: 1px solid var(--border-strong);
+      border-top: 4px solid var(--primary);
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 1.35rem;
+      box-shadow: var(--shadow-md);
+    }
+    .pass-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .qr-wrap {
+      display: flex;
+      justify-content: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem;
+      margin: 1rem 0;
+    }
+    .pass-note-box {
+      background: var(--bg);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.8rem;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-top: 0.75rem;
+    }
+    .my-agenda-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      margin-top: 0.75rem;
+    }
+    .my-agenda-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.55rem 0.7rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>EventPulse 2026</span>
+      </a>
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a class="nav-link" href="index.html">Inicio &amp; Registro</a>
+        <a class="nav-link active" href="agenda.html">Agenda &amp; Pase QR</a>
+        <a class="nav-link" href="dashboard.html">Dashboard Financiero</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="section-header" style="margin-top: 0;">
+      <div>
+        <h1 class="section-title" style="font-size: 1.75rem;">Agenda Interactiva &amp; Pase Digital</h1>
+        <p class="section-subtitle">Filtra por carrera, arma tu ruta del día con detección automática de choques y descarga tu QR.</p>
+      </div>
+      <a class="btn btn-secondary btn-sm" href="index.html#registro">+ Nuevo registro</a>
+    </div>
+
+    <div id="conflict-banner" aria-live="assertive"></div>
+
+    <div class="agenda-layout">
+      <!-- Left: Filter + Sessions -->
+      <section aria-labelledby="sessions-heading">
+        <h2 id="sessions-heading" class="visually-hidden" style="position:absolute;left:-9999px;">Sesiones del evento</h2>
+        <div class="filter-bar" id="track-filters" role="group" aria-label="Filtrar sesiones por track"></div>
+        <div class="session-list" id="sessions-list"></div>
+      </section>
+
+      <!-- Right: Digital Pass + My Agenda -->
+      <aside style="display: flex; flex-direction: column; gap: 1.15rem;">
+        <div class="pass-card" aria-labelledby="pass-heading">
+          <div class="pass-top">
+            <div>
+              <div class="kpi-label">Pase Digital Oficial</div>
+              <h2 id="pass-heading" style="font-size: 1.2rem; margin-top: 0.2rem;" data-pass-name>Cargando...</h2>
+              <p class="form-hint" data-pass-email></p>
+            </div>
+            <span class="badge badge-neutral" data-pass-id>EP-0000</span>
+          </div>
+
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <span class="badge" data-pass-track>Track</span>
+            <span class="badge badge-neutral" data-pass-ticket>Boleto</span>
+          </div>
+
+          <div class="qr-wrap" id="qr-container" aria-label="Código QR de acceso"></div>
+
+          <div class="pass-note-box">
+            <div style="font-size: 0.74rem; font-weight: 700; text-transform: uppercase; color: var(--text-subtle); margin-bottom: 0.2rem;">
+              Nota en gafete
+            </div>
+            <div id="pass-badge-note"></div>
+          </div>
+        </div>
+
+        <div class="card" aria-labelledby="my-agenda-heading">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h3 id="my-agenda-heading" style="font-size: 1.05rem; font-weight: 700;">Mi Agenda Personal</h3>
+            <span class="badge badge-software-ia" id="my-agenda-count">0 sesiones</span>
+          </div>
+          <p class="form-hint" style="margin-top: 0.25rem;">
+            Prueba elegir dos sesiones de 10:00–11:00 o 11:30–12:30 para activar el detector de choques.
+          </p>
+          <ul class="my-agenda-list" id="my-agenda-list"></ul>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span><strong>EventPulse 2026</strong> · Agenda con detector de choques de horario</span>
+      <span>Pase QR determinista en SVG · 100% local</span>
+    </div>
+  </footer>
+
+  <script type="module" src="js/agenda.js"></script>
+</body>
+</html>

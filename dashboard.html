@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Financiero &amp; KPIs — EventPulse 2026</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .dash-split {
+      display: grid;
+      grid-template-columns: 1.05fr 1.15fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .dash-split { grid-template-columns: 1fr; }
+    }
+    .slider-row {
+      margin-bottom: 1.1rem;
+    }
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.35rem;
+      font-size: 0.9rem;
+    }
+    .slider-val {
+      font-weight: 800;
+      color: var(--primary);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: var(--surface-muted);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 0.75rem 0;
+      border: 1px solid var(--border);
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.2s ease, background-color 0.2s ease;
+    }
+    .sim-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+    @media (max-width: 560px) {
+      .sim-metrics { grid-template-columns: 1fr; }
+    }
+    .sim-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem;
+    }
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin-top: 0.75rem;
+    }
+    th {
+      text-align: left;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-subtle);
+      padding: 0.6rem 0.65rem;
+      border-bottom: 1px solid var(--border-strong);
+    }
+    td {
+      padding: 0.6rem 0.65rem;
+      border-bottom: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>EventPulse 2026</span>
+      </a>
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a class="nav-link" href="index.html">Inicio &amp; Registro</a>
+        <a class="nav-link" href="agenda.html">Agenda &amp; Pase QR</a>
+        <a class="nav-link active" href="dashboard.html">Dashboard Financiero</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="section-header" style="margin-top: 0;">
+      <div>
+        <h1 class="section-title" style="font-size: 1.75rem;">Panel de Dirección &amp; Finanzas</h1>
+        <p class="section-subtitle">Métricas reales de registros sincronizadas + simulador interactivo de punto de equilibrio en MXN.</p>
+      </div>
+      <a class="btn btn-primary btn-sm" href="index.html#registro">+ Simular nuevo registro</a>
+    </div>
+
+    <!-- Real KPIs -->
+    <section class="grid-4" aria-label="Indicadores clave reales">
+      <article class="card">
+        <div class="kpi-label">Asistentes reales</div>
+        <div class="kpi-value" id="kpi-total">0</div>
+        <div class="kpi-note" id="kpi-mix">Cargando desglose...</div>
+      </article>
+      <article class="card">
+        <div class="kpi-label">Ingresos recaudados</div>
+        <div class="kpi-value" id="kpi-revenue">$0</div>
+        <div class="kpi-note">Boletos Pro + Patrocinadores</div>
+      </article>
+      <article class="card">
+        <div class="kpi-label">Cupo Estudiante ($0)</div>
+        <div class="kpi-value" id="kpi-seats">120</div>
+        <div class="kpi-note">Lugares gratuitos restantes</div>
+      </article>
+      <article class="card">
+        <div class="kpi-label">Ticket promedio pago</div>
+        <div class="kpi-value" id="kpi-arpu">$0</div>
+        <div class="kpi-note">Solo registros de pago</div>
+      </article>
+    </section>
+
+    <!-- Chart + Break-even Simulator -->
+    <section class="section dash-split">
+      <article class="card" aria-labelledby="chart-heading">
+        <h2 id="chart-heading" style="font-size: 1.15rem; font-weight: 800;">Registros por Track</h2>
+        <p class="form-hint" style="margin-bottom: 1rem;">Distribución real de inscritos por carrera.</p>
+        <div id="track-chart-container"></div>
+      </article>
+
+      <article class="card" aria-labelledby="sim-heading">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+          <div>
+            <h2 id="sim-heading" style="font-size: 1.15rem; font-weight: 800;">Simulador de Punto de Equilibrio</h2>
+            <p class="form-hint">Ajusta proyecciones de boletos Pro ($350), Patrocinadores ($5,000) y costos fijos.</p>
+          </div>
+          <span class="badge" id="sim-status-badge">Calculando...</span>
+        </div>
+
+        <div style="margin-top: 1.15rem;">
+          <div class="slider-row">
+            <div class="slider-header">
+              <label for="sim-pro"><strong>Boletos Pro / Externo ($350 MXN)</strong></label>
+              <span class="slider-val" id="sim-pro-val">60 boletos</span>
+            </div>
+            <input id="sim-pro" type="range" min="0" max="150" step="5" value="60">
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-header">
+              <label for="sim-sponsors"><strong>Patrocinadores ($5,000 MXN)</strong></label>
+              <span class="slider-val" id="sim-sponsors-val">5 patrocinadores</span>
+            </div>
+            <input id="sim-sponsors" type="range" min="0" max="15" step="1" value="5">
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-header">
+              <label for="sim-costs"><strong>Costos Fijos (Venue, Catering, Streaming)</strong></label>
+              <span class="slider-val" id="sim-costs-val">$38,000 MXN</span>
+            </div>
+            <input id="sim-costs" type="range" min="15000" max="90000" step="1000" value="38000">
+          </div>
+        </div>
+
+        <div>
+          <div style="display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 600;">
+            <span>Cobertura de costos fijos</span>
+            <span id="sim-coverage-pct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="sim-progress-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="sim-metrics">
+          <div class="sim-box">
+            <div class="kpi-label">Ingreso proyectado</div>
+            <div style="font-size: 1.25rem; font-weight: 800; margin-top: 0.2rem;" id="sim-income">$0</div>
+          </div>
+          <div class="sim-box">
+            <div class="kpi-label">Utilidad / Déficit</div>
+            <div style="font-size: 1.25rem; font-weight: 800; margin-top: 0.2rem;" id="sim-margin">$0</div>
+          </div>
+          <div class="sim-box">
+            <div class="kpi-label">Margen operativo</div>
+            <div style="font-size: 1.25rem; font-weight: 800; margin-top: 0.2rem;" id="sim-margin-pct">0%</div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Live Table -->
+    <section class="section card" aria-labelledby="table-heading">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+        <div>
+          <h2 id="table-heading" style="font-size: 1.15rem; font-weight: 800;">Registro Detallado de Asistentes</h2>
+          <p class="form-hint">Datos actuales almacenados en localStorage.</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Folio</th>
+              <th>Nombre</th>
+              <th>Track</th>
+              <th>Boleto</th>
+              <th>Monto (MXN)</th>
+            </tr>
+          </thead>
+          <tbody id="registrants-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span><strong>EventPulse 2026</strong> · Dirección Financiera &amp; Analítica en Vivo</span>
+      <span>Actualización automática al registrar asistentes</span>
+    </div>
+  </footer>
+
+  <script type="module" src="js/dashboard.js"></script>
+</body>
+</html>

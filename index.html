@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EventPulse 2026 — Congreso + Hackathon Universitario</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2.25rem 2rem;
+      box-shadow: var(--shadow-md);
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 2rem;
+      align-items: center;
+    }
+    @media (max-width: 820px) {
+      .hero-card { grid-template-columns: 1fr; padding: 1.5rem; }
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 0.9rem;
+    }
+    .hero-title {
+      font-size: 2.15rem;
+      line-height: 1.15;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.75rem;
+    }
+    .hero-copy {
+      color: var(--text-muted);
+      font-size: 1rem;
+      margin-bottom: 1.35rem;
+    }
+    .hero-actions {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .countdown-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+    }
+    .countdown-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-subtle);
+      margin-bottom: 0.75rem;
+    }
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.55rem;
+    }
+    .cd-unit {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.4rem;
+      text-align: center;
+    }
+    .cd-num {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.1;
+    }
+    .cd-lbl {
+      font-size: 0.72rem;
+      color: var(--text-subtle);
+      margin-top: 0.2rem;
+    }
+    .ticket-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .ticket-card.featured {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px var(--primary), var(--shadow-md);
+    }
+    .ticket-price {
+      font-size: 1.9rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0.35rem 0;
+    }
+    .ticket-perks {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin: 0.5rem 0 0.75rem;
+    }
+    .ticket-perks li::before {
+      content: "✓ ";
+      color: var(--primary);
+      font-weight: 800;
+    }
+    .register-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+    @media (max-width: 820px) {
+      .register-grid { grid-template-columns: 1fr; }
+    }
+    .recent-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      margin-top: 0.75rem;
+    }
+    .recent-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.65rem 0.75rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>EventPulse 2026</span>
+      </a>
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a class="nav-link active" href="index.html">Inicio &amp; Registro</a>
+        <a class="nav-link" href="agenda.html">Agenda &amp; Pase QR</a>
+        <a class="nav-link" href="dashboard.html">Dashboard Financiero</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero-card" aria-labelledby="hero-heading">
+      <div>
+        <span class="hero-eyebrow">10 de diciembre de 2026 · Modalidad Híbrida</span>
+        <h1 id="hero-heading" class="hero-title">Un día, cuatro carreras y un Hackathon impulsado por IA.</h1>
+        <p class="hero-copy">
+          Conecta con estudiantes, desarrolladores, estrategas de marketing y líderes de ciberseguridad en el encuentro universitario donde la tecnología y los negocios construyen juntos.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#registro">Registrarme ahora</a>
+          <a class="btn btn-secondary" href="agenda.html">Explorar agenda &amp; QR</a>
+          <a class="btn btn-secondary" href="dashboard.html">Ver métricas en vivo</a>
+        </div>
+      </div>
+
+      <div class="countdown-box" aria-label="Cuenta regresiva para el evento">
+        <div class="countdown-title">Faltan para el inicio</div>
+        <div class="countdown-grid" id="countdown-grid">
+          <div class="cd-unit"><div class="cd-num" id="cd-days">--</div><div class="cd-lbl">Días</div></div>
+          <div class="cd-unit"><div class="cd-num" id="cd-hours">--</div><div class="cd-lbl">Horas</div></div>
+          <div class="cd-unit"><div class="cd-num" id="cd-mins">--</div><div class="cd-lbl">Min</div></div>
+          <div class="cd-unit"><div class="cd-num" id="cd-secs">--</div><div class="cd-lbl">Seg</div></div>
+        </div>
+        <p class="form-hint" style="margin-top: 0.85rem;">
+          Auditorio Central &amp; Transmisión en vivo · <strong id="hero-seats-text">Cargando cupo...</strong>
+        </p>
+      </div>
+    </section>
+
+    <!-- Tracks -->
+    <section class="section" aria-labelledby="tracks-heading">
+      <div class="section-header">
+        <div>
+          <h2 id="tracks-heading" class="section-title">Tracks por Carrera</h2>
+          <p class="section-subtitle">Cuatro rutas simultáneas diseñadas para perfiles técnicos y de negocio.</p>
+        </div>
+        <a class="btn btn-secondary btn-sm" href="agenda.html">Ver horarios completos →</a>
+      </div>
+      <div class="grid-4" id="tracks-grid"></div>
+    </section>
+
+    <!-- Boletos -->
+    <section class="section" aria-labelledby="tickets-heading">
+      <div class="section-header">
+        <div>
+          <h2 id="tickets-heading" class="section-title">Boletos y Patrocinios</h2>
+          <p class="section-subtitle">Precios transparentes en pesos mexicanos (MXN) con cupo estudiantil gratuito.</p>
+        </div>
+      </div>
+      <div class="grid-3" id="tickets-grid"></div>
+    </section>
+
+    <!-- Registro -->
+    <section class="section" id="registro" aria-labelledby="register-heading">
+      <div class="section-header">
+        <div>
+          <h2 id="register-heading" class="section-title">Reserva tu Lugar y Genera tu Pase Digital</h2>
+          <p class="section-subtitle">Al registrarte se actualiza automáticamente el aforo, las finanzas y tu código QR en Agenda.</p>
+        </div>
+      </div>
+
+      <div class="register-grid">
+        <div class="card">
+          <div id="register-feedback" aria-live="polite"></div>
+          <form id="register-form" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="reg-name">Nombre completo</label>
+              <input class="form-input" id="reg-name" name="name" type="text" placeholder="Ej. Sofía Hernández" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="reg-email">Correo institucional o profesional</label>
+              <input class="form-input" id="reg-email" name="email" type="email" placeholder="sofia@universidad.edu.mx" required>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="reg-track">Track principal</label>
+                <select class="form-select" id="reg-track" name="trackId" required></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="reg-ticket">Tipo de boleto</label>
+                <select class="form-select" id="reg-ticket" name="ticketId" required></select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="reg-note">Nota / Bio para tu gafete (opcional)</label>
+              <input class="form-input" id="reg-note" name="badgeNote" type="text" maxlength="140" placeholder="Ej. Busco equipo para el Hackathon en IA &amp; Finanzas">
+              <span class="form-hint">Aparecerá impresa en tu Pase Digital QR en la sección de Agenda.</span>
+            </div>
+
+            <button class="btn btn-primary" type="submit" style="width: 100%;">Confirmar registro y generar pase</button>
+          </form>
+        </div>
+
+        <aside class="card" aria-labelledby="recent-heading">
+          <h3 id="recent-heading" style="font-size: 1.05rem; font-weight: 700;">Últimos registros en vivo</h3>
+          <p class="form-hint" id="live-summary-caption">Sincronizado con shared-store.js</p>
+          <ul class="recent-list" id="recent-registrants"></ul>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span><strong>EventPulse 2026</strong> · Congreso + Hackathon Universitario Híbrido</span>
+      <span>Demo de Orquestación Multi-Agente en Google Antigravity</span>
+    </div>
+  </footer>
+
+  <script type="module" src="js/landing.js"></script>
+</body>
+</html>
