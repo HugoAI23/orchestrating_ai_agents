@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jugar — Hybridge Runner</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .game-shell {
+      display: grid;
+      grid-template-columns: 1.55fr 0.85fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .game-shell { grid-template-columns: 1fr; }
+    }
+    .canvas-card {
+      padding: 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+    }
+    .hud-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      font-family: "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--hybridge-navy);
+    }
+    .canvas-wrap {
+      position: relative;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: #f8fbff;
+    }
+    #runner-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .controls-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-top: 0.85rem;
+    }
+    .key-pill {
+      display: inline-block;
+      font-family: "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.15rem 0.45rem;
+      border-radius: 5px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+    }
+    .legend-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.75rem;
+    }
+    .leaderboard-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      margin-top: 0.75rem;
+    }
+    .lb-item {
+      padding: 0.65rem 0.8rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    .lb-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .lb-shoutout {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">H</span>
+        <span>Hybridge Runner</span>
+      </a>
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a class="nav-link" href="index.html">Inicio &amp; Copa</a>
+        <a class="nav-link active" aria-current="page" href="game.html">Jugar Runner</a>
+        <a class="nav-link" href="dashboard.html">Dashboard ROI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="section-header" style="margin-top: 0;">
+      <div>
+        <h1 class="section-title" style="font-size: 1.7rem;">Hybridge Runner — Modo Arcade</h1>
+        <p class="section-subtitle">Ayuda al lobo de Hybridge a esquivar obstáculos del semestre y sumar puntos para tu carrera.</p>
+      </div>
+      <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+        <span class="badge badge-neutral" id="active-player-chip">Jugador: ...</span>
+        <a class="btn btn-secondary btn-sm" href="index.html#registro-jugador">Cambiar perfil</a>
+      </div>
+    </div>
+
+    <div class="game-shell">
+      <!-- Game Canvas Column -->
+      <section class="canvas-card" aria-label="Área de juego Hybridge Runner">
+        <div class="hud-bar">
+          <div class="hud-stats">
+            <span>SCORE: <strong id="hud-score">00000</strong></span>
+            <span>HI: <strong id="hud-high">00000</strong></span>
+            <span>CAFÉS: <strong id="hud-coffees">0</strong></span>
+            <span>VEL: <strong id="hud-speed">1.0x</strong></span>
+          </div>
+          <div style="display: flex; gap: 0.45rem;">
+            <button class="btn btn-secondary btn-sm" id="btn-sound" type="button" aria-pressed="true">Sonido: ON</button>
+            <button class="btn btn-primary btn-sm" id="btn-start" type="button">Iniciar / Reiniciar</button>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="runner-canvas" width="840" height="300" aria-label="Lienzo de Hybridge Runner"></canvas>
+        </div>
+
+        <div class="controls-bar">
+          <div class="form-hint">
+            <span class="key-pill">Espacio</span> / <span class="key-pill">↑</span> Saltar ·
+            <span class="key-pill">↓</span> Agacharse ·
+            <span class="key-pill">R</span> Reiniciar
+          </div>
+          <div style="display: flex; gap: 0.5rem;">
+            <button class="btn btn-accent btn-sm" id="btn-jump" type="button">↑ Saltar</button>
+            <button class="btn btn-secondary btn-sm" id="btn-duck" type="button">↓ Agacharse</button>
+          </div>
+        </div>
+
+        <div class="legend-grid">
+          <span class="badge badge-ciberseguridad">Suelo: Bug · Entregas · Firewall</span>
+          <span class="badge badge-videojuegos">Aire (↓): Phishing · Dron</span>
+          <span class="badge badge-negocios-mkt">Bonus: Café Hybridge (+50 pts)</span>
+        </div>
+      </section>
+
+      <!-- Leaderboard Column -->
+      <aside class="card" aria-labelledby="lb-heading">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
+          <h2 id="lb-heading" style="font-size: 1.1rem; font-weight: 800;">Tabla de Récords</h2>
+          <a class="btn btn-secondary btn-sm" href="dashboard.html">Ver Dashboard →</a>
+        </div>
+        <p class="form-hint" style="margin-top: 0.2rem;">Cada partida terminada se guarda automáticamente.</p>
+        <ul class="leaderboard-list" id="leaderboard-list"></ul>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span><strong>Hybridge Runner</strong> · HTML5 Canvas 2D sin dependencias externas</span>
+      <span>Mascota oficial Universidad Hybridge</span>
+    </div>
+  </footer>
+
+  <script type="module" src="js/game.js"></script>
+</body>
+</html>

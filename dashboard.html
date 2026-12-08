@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard ROI &amp; Copa de Carreras — Hybridge Runner</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .dash-split {
+      display: grid;
+      grid-template-columns: 1.05fr 1.15fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .dash-split { grid-template-columns: 1fr; }
+    }
+    .slider-row {
+      margin-bottom: 1.05rem;
+    }
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.35rem;
+      font-size: 0.9rem;
+    }
+    .slider-val {
+      font-weight: 800;
+      color: var(--hybridge-navy);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--hybridge-navy);
+      cursor: pointer;
+    }
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: var(--surface-muted);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 0.7rem 0;
+      border: 1px solid var(--border);
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.2s ease, background-color 0.2s ease;
+    }
+    .sim-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+    @media (max-width: 560px) {
+      .sim-metrics { grid-template-columns: 1fr; }
+    }
+    .sim-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem;
+    }
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin-top: 0.75rem;
+    }
+    th {
+      text-align: left;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-subtle);
+      padding: 0.6rem 0.65rem;
+      border-bottom: 1px solid var(--border-strong);
+    }
+    td {
+      padding: 0.6rem 0.65rem;
+      border-bottom: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">H</span>
+        <span>Hybridge Runner</span>
+      </a>
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a class="nav-link" href="index.html">Inicio &amp; Copa</a>
+        <a class="nav-link" href="game.html">Jugar Runner</a>
+        <a class="nav-link active" aria-current="page" href="dashboard.html">Dashboard ROI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="section-header" style="margin-top: 0;">
+      <div>
+        <h1 class="section-title" style="font-size: 1.75rem;">Dashboard de Gamificación &amp; ROI de Campaña</h1>
+        <p class="section-subtitle">Métricas reales de la Copa de Carreras Hybridge + simulador financiero de leads, CPL y patrocinios.</p>
+      </div>
+      <a class="btn btn-primary btn-sm" href="game.html">+ Jugar y sumar puntos</a>
+    </div>
+
+    <!-- Real KPIs -->
+    <section class="grid-4" aria-label="Indicadores clave de campaña">
+      <article class="card">
+        <div class="kpi-label">Partidas registradas</div>
+        <div class="kpi-value" id="kpi-runs">0</div>
+        <div class="kpi-note">Sesiones jugadas en el campus</div>
+      </article>
+      <article class="card">
+        <div class="kpi-label">Puntaje promedio</div>
+        <div class="kpi-value" id="kpi-avg">0</div>
+        <div class="kpi-note" id="kpi-top">Récord actual: 0 pts</div>
+      </article>
+      <article class="card">
+        <div class="kpi-label">Cafés Hybridge</div>
+        <div class="kpi-value" id="kpi-coffees">0</div>
+        <div class="kpi-note">Bonos +50 pts recolectados</div>
+      </article>
+      <article class="card">
+        <div class="kpi-label">Carrera líder</div>
+        <div class="kpi-value" style="font-size: 1.25rem;" id="kpi-leader">—</div>
+        <div class="kpi-note" id="kpi-leader-pts">0 pts acumulados</div>
+      </article>
+    </section>
+
+    <!-- Chart + ROI Simulator -->
+    <section class="section dash-split">
+      <article class="card" aria-labelledby="chart-heading">
+        <h2 id="chart-heading" style="font-size: 1.15rem; font-weight: 800;">Puntos Acumulados por Carrera</h2>
+        <p class="form-hint" style="margin-bottom: 1rem;">Distribución real de puntaje entre las 4 carreras de Hybridge.</p>
+        <div id="career-chart-container"></div>
+      </article>
+
+      <article class="card" aria-labelledby="sim-heading">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+          <div>
+            <h2 id="sim-heading" style="font-size: 1.15rem; font-weight: 800;">Simulador de ROI — Campaña Gamificada</h2>
+            <p class="form-hint">Evalúa el retorno de usar Hybridge Runner como activación de admisiones y patrocinios.</p>
+          </div>
+          <span class="badge" id="sim-status-badge">Calculando...</span>
+        </div>
+
+        <div style="margin-top: 1.1rem;">
+          <div class="slider-row">
+            <div class="slider-header">
+              <label for="sim-players"><strong>Jugadores activos del semestre</strong></label>
+              <span class="slider-val" id="sim-players-val">600 jugadores</span>
+            </div>
+            <input id="sim-players" type="range" min="100" max="2000" step="50" value="600">
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-header">
+              <label for="sim-conv"><strong>Conversión a Leads de Admisiones (%)</strong></label>
+              <span class="slider-val" id="sim-conv-val">18%</span>
+            </div>
+            <input id="sim-conv" type="range" min="5" max="45" step="1" value="18">
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-header">
+              <label for="sim-sponsors"><strong>Patrocinios del Torneo (MXN)</strong></label>
+              <span class="slider-val" id="sim-sponsors-val">$25,000 MXN</span>
+            </div>
+            <input id="sim-sponsors" type="range" min="0" max="80000" step="2500" value="25000">
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-header">
+              <label for="sim-budget"><strong>Presupuesto de Premios &amp; Activación (MXN)</strong></label>
+              <span class="slider-val" id="sim-budget-val">$18,000 MXN</span>
+            </div>
+            <input id="sim-budget" type="range" min="5000" max="60000" step="1000" value="18000">
+          </div>
+        </div>
+
+        <div>
+          <div style="display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 600;">
+            <span>Retorno sobre inversión proyectado (valor lead estimado $350 MXN)</span>
+            <span id="sim-roi-pct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="sim-progress-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="sim-metrics">
+          <div class="sim-box">
+            <div class="kpi-label">Leads generados</div>
+            <div style="font-size: 1.25rem; font-weight: 800; margin-top: 0.2rem;" id="sim-leads">0</div>
+          </div>
+          <div class="sim-box">
+            <div class="kpi-label">CPL (Costo / Lead)</div>
+            <div style="font-size: 1.25rem; font-weight: 800; margin-top: 0.2rem;" id="sim-cpl">$0</div>
+          </div>
+          <div class="sim-box">
+            <div class="kpi-label">Valor neto campaña</div>
+            <div style="font-size: 1.25rem; font-weight: 800; margin-top: 0.2rem;" id="sim-net">$0</div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Runs Table -->
+    <section class="section card" aria-labelledby="table-heading">
+      <h2 id="table-heading" style="font-size: 1.15rem; font-weight: 800;">Historial Reciente de Partidas</h2>
+      <p class="form-hint">Ranking actualizado en tiempo real con las partidas jugadas.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Folio</th>
+              <th>Jugador</th>
+              <th>Carrera</th>
+              <th>Cafés</th>
+              <th>Puntaje</th>
+            </tr>
+          </thead>
+          <tbody id="runs-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span><strong>Hybridge Runner</strong> · Analítica de Marketing &amp; Negocios</span>
+      <span>Universidad Hybridge · Copa de Carreras 2026</span>
+    </div>
+  </footer>
+
+  <script type="module" src="js/dashboard.js"></script>
+</body>
+</html>

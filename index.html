@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hybridge Runner — Copa de Carreras Hybridge</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .hero-card {
+      background: linear-gradient(135deg, #ffffff 0%, #f1f6fd 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2.2rem 2rem;
+      box-shadow: var(--shadow-md);
+      display: grid;
+      grid-template-columns: 1.3fr 0.85fr;
+      gap: 2rem;
+      align-items: center;
+    }
+    @media (max-width: 820px) {
+      .hero-card { grid-template-columns: 1fr; padding: 1.5rem; text-align: center; }
+      .hero-actions { justify-content: center; }
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--hybridge-navy);
+      background: var(--hybridge-sky);
+      padding: 0.3rem 0.8rem;
+      border-radius: 999px;
+      margin-bottom: 0.85rem;
+    }
+    .hero-title {
+      font-size: 2.2rem;
+      line-height: 1.14;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--hybridge-navy);
+      margin-bottom: 0.75rem;
+    }
+    .hero-copy {
+      color: var(--text-muted);
+      font-size: 1rem;
+      margin-bottom: 1.35rem;
+    }
+    .hero-actions {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .mascot-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .mascot-stage img {
+      width: 210px;
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+    .mascot-caption {
+      margin-top: 0.75rem;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--hybridge-navy);
+    }
+    .register-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+    @media (max-width: 820px) {
+      .register-grid { grid-template-columns: 1fr; }
+    }
+    .standing-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      margin-top: 0.75rem;
+    }
+    .standing-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.7rem 0.85rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">H</span>
+        <span>Hybridge Runner</span>
+      </a>
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a class="nav-link active" aria-current="page" href="index.html">Inicio &amp; Copa</a>
+        <a class="nav-link" href="game.html">Jugar Runner</a>
+        <a class="nav-link" href="dashboard.html">Dashboard ROI</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero-card" aria-labelledby="hero-heading">
+      <div>
+        <span class="hero-eyebrow">Universidad Hybridge · 10 de diciembre de 2026</span>
+        <h1 id="hero-heading" class="hero-title">Corre con el lobo de Hybridge y lleva a tu carrera al primer lugar.</h1>
+        <p class="hero-copy">
+          Salta bugs de producción, esquiva correos de phishing y recolecta Café Hybridge en el reto estilo Chrome Dino que une a Software, Videojuegos, Ciberseguridad, Marketing y Negocios.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="game.html">Jugar Hybridge Runner →</a>
+          <a class="btn btn-secondary" href="#registro-jugador">Registrar mi perfil</a>
+          <a class="btn btn-secondary" href="dashboard.html">Ver ROI de campaña</a>
+        </div>
+      </div>
+
+      <div class="mascot-stage">
+        <img src="assets/wolf-wave.png" alt="Mascota oficial de la Universidad Hybridge saludando con sudadera azul marino">
+        <div class="mascot-caption" id="hero-leader-pill">Cargando líder de la Copa...</div>
+      </div>
+    </section>
+
+    <!-- 4 Careers -->
+    <section class="section" aria-labelledby="careers-heading">
+      <div class="section-header">
+        <div>
+          <h2 id="careers-heading" class="section-title">Copa de Carreras Hybridge</h2>
+          <p class="section-subtitle">Cada partida suma puntos reales al marcador de tu carrera.</p>
+        </div>
+        <a class="btn btn-secondary btn-sm" href="game.html">Ir al juego →</a>
+      </div>
+      <div class="grid-4" id="careers-grid"></div>
+    </section>
+
+    <!-- Campaign Perks -->
+    <section class="section" aria-labelledby="perks-heading">
+      <div class="section-header">
+        <div>
+          <h2 id="perks-heading" class="section-title">¿Cómo funciona el reto del semestre?</h2>
+          <p class="section-subtitle">Gamificación universitaria diseñada para conectar comunidad, tecnología y negocio.</p>
+        </div>
+      </div>
+      <div class="grid-3">
+        <article class="card">
+          <span class="badge badge-videojuegos">Jugabilidad</span>
+          <h3 style="margin-top: 0.6rem; font-size: 1.05rem;">Controles estilo Chrome Dino</h3>
+          <p class="form-hint" style="margin-top: 0.35rem;">Presiona <strong>Espacio / ↑</strong> para saltar Bugs, Entregas y Firewalls; mantén <strong>↓</strong> para agacharte bajo Correos de Phishing y Drones.</p>
+        </article>
+        <article class="card">
+          <span class="badge badge-software-ia">Bono de puntaje</span>
+          <h3 style="margin-top: 0.6rem; font-size: 1.05rem;">Café Hybridge (+50 pts)</h3>
+          <p class="form-hint" style="margin-top: 0.35rem;">Atrapa tazas de Café Hybridge en el camino para disparar tu marcador y poner a tu carrera en la cima de la tabla.</p>
+        </article>
+        <article class="card">
+          <span class="badge badge-negocios-mkt">Premios &amp; Comunidad</span>
+          <h3 style="margin-top: 0.6rem; font-size: 1.05rem;">Kit Oficial Hybridge</h3>
+          <p class="form-hint" style="margin-top: 0.35rem;">El Top 3 de la Copa y la carrera ganadora reciben sudaderas oficiales, becas de certificación y mención en el cierre.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Player Profile + Top Players -->
+    <section class="section" id="registro-jugador" aria-labelledby="register-heading">
+      <div class="section-header">
+        <div>
+          <h2 id="register-heading" class="section-title">Configura tu Perfil de Jugador</h2>
+          <p class="section-subtitle">Elige tu carrera y tu lema para que aparezcan en la Tabla de Récords al terminar cada partida.</p>
+        </div>
+      </div>
+
+      <div class="register-grid">
+        <div class="card">
+          <div id="player-feedback" aria-live="polite"></div>
+          <form id="player-form" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="player-nickname">Apodo / Nombre de jugador</label>
+              <input class="form-input" id="player-nickname" name="nickname" type="text" maxlength="32" placeholder="Ej. AnaCyber" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="player-career">Carrera en Hybridge</label>
+              <select class="form-select" id="player-career" name="careerId" required></select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="player-shoutout">Lema / Grito de carrera (opcional)</label>
+              <input class="form-input" id="player-shoutout" name="shoutout" type="text" maxlength="100" placeholder="Ej. ¡Ciberseguridad invicta en Hybridge!">
+              <span class="form-hint">Se mostrará junto a tu puntaje en la Tabla de Récords del juego.</span>
+            </div>
+
+            <button class="btn btn-primary" type="submit" style="width: 100%;">Guardar perfil y empezar a jugar</button>
+          </form>
+        </div>
+
+        <aside class="card" aria-labelledby="standings-heading">
+          <h3 id="standings-heading" style="font-size: 1.05rem; font-weight: 700;">Top 5 Récords del Campus</h3>
+          <p class="form-hint" id="top-summary-caption">Cargando marcador...</p>
+          <ul class="standing-list" id="top-players-list"></ul>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span><strong>Hybridge Runner</strong> · Copa de Carreras Universitaria 2026</span>
+      <span>Universidad Hybridge · Comunidad Tech &amp; Negocios</span>
+    </div>
+  </footer>
+
+  <script type="module" src="js/landing.js"></script>
+</body>
+</html>
