@@ -22,7 +22,7 @@ cmd_reset() {
   # -fd borra solo archivos no rastreados ni ignorados (respeta *.pdf en .gitignore)
   git clean -fd
   echo ""
-  echo "Listo. Estas en la rama 'live-demo' limpia (igual a main)."
+  echo "Listo. Estas en la rama 'live-demo' limpia (igual a main, con GEMINI.md y assets/ del lobo Hybridge)."
   echo "Tus archivos PDF locales permanecen intactos."
   echo "Recuerda abrir una nueva conversacion (New Conversation) en Antigravity."
 }
@@ -37,9 +37,9 @@ cmd_jump() {
     4) tag="checkpoint-4-audit" ;;
     *)
       echo "Uso: ./demo.sh jump <0|2|3|4>"
-      echo "  0 -> checkpoint-0-clean (repo limpio)"
-      echo "  2 -> checkpoint-2-plan  (GEMINI.md + styles.css + shared-store.js)"
-      echo "  3 -> checkpoint-3-swarm (landing + agenda QR + dashboard)"
+      echo "  0 -> checkpoint-0-clean (repo limpio + GEMINI.md + sprites en assets/)"
+      echo "  2 -> checkpoint-2-plan  (css/styles.css + js/shared-store.js)"
+      echo "  3 -> checkpoint-3-swarm (landing + Hybridge Runner juego + dashboard ROI)"
       echo "  4 -> checkpoint-4-audit (audit-report.html + parches aplicados)"
       exit 1
       ;;
@@ -80,7 +80,7 @@ case "${1:-}" in
   serve)  cmd_serve ;;
   status) cmd_status ;;
   *)
-    echo "EventPulse — Control reversible de demostracion"
+    echo "Hybridge Runner — Control reversible de demostracion"
     echo ""
     echo "Uso:"
     echo "  ./demo.sh reset           Reinicia 'live-demo' desde 'main' (respeta PDFs)"
