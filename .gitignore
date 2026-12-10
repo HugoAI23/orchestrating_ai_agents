@@ -1,5 +1,7 @@
 # Local briefs & generated PDF documents (do not commit)
 *.pdf
+!GUIA_COMANDOS_ADMIN_MKT.pdf
+!GUIA_COMANDOS_DEV.pdf
 BRIEF_PANQUESITO.pdf
 ESPECIFICACION_DIAPOSITIVAS.md
 
