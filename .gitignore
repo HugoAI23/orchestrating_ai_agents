@@ -1,6 +1,7 @@
 # Local briefs & generated PDF documents (do not commit)
 *.pdf
 BRIEF_PANQUESITO.pdf
+ESPECIFICACION_DIAPOSITIVAS.md
 
 # macOS & editor noise
 .DS_Store
